@@ -1,5 +1,5 @@
-/* 내손안에PT v3.5 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */
-const CACHE = 'pt-coach-v3-cache-8-title';
+/* 내손안에PT v3.8 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */
+const CACHE = 'pt-coach-v3-cache-11-eqsearch';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();

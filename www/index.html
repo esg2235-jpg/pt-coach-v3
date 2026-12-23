@@ -1499,6 +1499,24 @@ html[data-theme="light"] .ob-step b{color:#fff}
   }
 }
 
+
+.eq-txt-box{margin:14px 0 10px;padding:12px;border:1px solid var(--line,#d8d2c6);border-radius:12px;background:var(--surface,rgba(128,128,128,.06));}
+.eq-txt-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.eq-txt-hd b{font-size:13.5px;}
+.eq-txt-row{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;}
+.eq-txt-row input{flex:1 1 180px;min-width:0;padding:9px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--bg,#fff);color:var(--ink,#111);font-size:13.5px;}
+.eq-txt-btn{padding:8px 11px;border:1px solid var(--line,#bbb);border-radius:8px;background:var(--card,#fff);color:var(--ink,#111);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.eq-txt-btn.pri{background:var(--accent,#c33a30);color:#fff;border-color:var(--accent,#c33a30);}
+.eq-txt-sugg{margin-top:8px;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;}
+.eq-sugg-item{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:8px 10px;border:1px solid var(--line,#d8d2c6);border-radius:8px;background:var(--card,#fff);color:var(--ink,#111);font-size:12.5px;cursor:pointer;}
+.eq-sugg-item:hover,.eq-sugg-item:focus{border-color:var(--accent,#c33a30);}
+.eq-sugg-item small{color:var(--muted,#666);font-size:11px;white-space:nowrap;}
+.eq-txt-list{margin-top:10px;display:flex;flex-direction:column;gap:5px;}
+.eq-txt-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid var(--line,#d8d2c6);background:var(--card,#fff);font-size:12.5px;}
+.eq-txt-item .et-part{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(195,58,48,.12);color:var(--accent,#c33a30);white-space:nowrap;}
+.eq-txt-item .et-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.eq-txt-item .et-del{border:0;background:transparent;color:var(--muted,#666);font-size:14px;cursor:pointer;padding:2px 5px;}
+.eq-txt-empty{font-size:12px;color:var(--muted,#666);margin:8px 0 0;}
 </style>
 </head>
 <body>
@@ -1753,9 +1771,10 @@ html[data-theme="light"] .ob-step b{color:#fff}
   <div class="card eq-card" id="eq-card">
     <div class="card-head">
       <h2>내 헬스장 기구</h2>
-      <span class="tag" id="eq-count">0 / 8</span>
+      <span class="tag" id="eq-count">0 / 1000</span>
     </div>
-    <p class="eq-lead">우리 헬스장 기구 사진을 올려 두면 <b>내 AI 비서가 그 기구에 맞춰 종목을 골라</b> 줍니다. 사진은 내 계정에만 저장돼요.</p>
+    <p class="eq-lead">우리 헬스장 <b>전경사진</b>(여러 기구가 한 장에 보이는 사진)이나 개별 기구 사진을 올려 두면 <b>내 AI가 기구 목록을 파악해 맞춤 종목</b>을 골라 줍니다. 사진은 내 기기에만 저장돼요.</p>
+      <div class="eq-mode-row" id="eq-mode-row" role="group" aria-label="사진 화질 모드" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px;"><button type="button" class="eq-chip" data-eqmode="auto" aria-pressed="true">자동(전경 고화질)</button><button type="button" class="eq-chip" data-eqmode="wide" aria-pressed="false">전경사진(1280px)</button><button type="button" class="eq-chip" data-eqmode="std" aria-pressed="false">일반(경량)</button></div>
 
     <div class="eq-grid" id="eq-grid" hidden></div>
     <p class="eq-empty" id="eq-empty">아직 올린 사진이 없어요. 기구 사진을 찍어 올리면 여기에 카드가 생깁니다.</p>
@@ -1766,7 +1785,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
       </span>
       <span class="add-tx">
         <b>📷 내 헬스장 기구 사진 올리기</b>
-        <small>카메라 촬영 또는 앨범 선택 · 최대 8장 · 자동 압축</small>
+        <small>카메라 촬영 또는 앨범 선택 · 최대 1000장 · 자동 압축</small>
       </span>
       <span class="add-ar" aria-hidden="true">›</span>
       <input class="eq-file-in" type="file" id="eq-file" accept="image/*" multiple>
@@ -1774,6 +1793,21 @@ html[data-theme="light"] .ob-step b{color:#fff}
 
     <p class="eq-status" id="eq-status" role="status" hidden></p>
     <p class="eq-demo" id="eq-demo" hidden><b>체험 모드</b> · 여기서 올린 사진은 이 화면에서만 보이고 저장되지 않아요. Pickle 앱에서 초대받아 열면 내 계정에 저장됩니다.</p>
+    <div class="eq-txt-box" id="eq-txt-box">
+      <div class="eq-txt-hd">
+        <b>🔎 기구 제품명 검색·직접 등록</b>
+        <span class="tag" id="eq-text-count">0개</span>
+      </div>
+      <div class="eq-txt-row">
+        <input type="text" id="eq-text-input" placeholder="브랜드·기구명 입력 (예: 해머스트렝스 체스트, 뉴텍 랫풀, 테크노짐)" autocomplete="off" aria-label="헬스장 기구 제품명 검색">
+        <button type="button" class="eq-txt-btn pri" id="eq-text-add">직접 등록</button>
+        <button type="button" class="eq-txt-btn" id="eq-text-web">🌐 웹 검색</button>
+      </div>
+      <div class="eq-txt-sugg" id="eq-text-sugg" hidden></div>
+      <div class="eq-txt-list" id="eq-text-list"></div>
+      <p class="eq-txt-empty" id="eq-text-empty">등록된 기구명이 없어요. 위 입력창에 검색하면 정확한 모델명을 골라 등록할 수 있습니다.</p>
+    </div>
+
 
     <details class="eq-how" id="eq-how" open>
       <summary>📖 내 기구 사진 쓰는 법
@@ -5307,7 +5341,25 @@ html[data-theme="light"] .ob-step b{color:#fff}
     lines.push('1. 오늘 볼륨과 수행 강도 평가 (최근 기록 대비)');
     lines.push('2. 다음 세션에 증량·반복수 조정이 필요한 종목과 구체적 목표');
     lines.push('3. 부상 방지·자세 교정 및 회복(수면·단백질·유산소) 조언 2가지');
-    return lines.join('\n');
+    var _eqWide = 0, _eqSingle = 0, _eqNames = [];
+    if (typeof EQ !== 'undefined' && EQ.photos) {
+      for (var _ei = 0; _ei < EQ.MAX; _ei++) {
+        if (!EQ.photos[_ei]) continue;
+        var _eit = EQ.items[_ei] || {};
+        if (_eit.part === 'wide') _eqWide++; else _eqSingle++;
+        if (_eit.name) _eqNames.push((_eit.part === 'wide' ? '[전경] ' : '') + _eit.name);
+      }
+    }
+    var _eqTxt = (typeof eqTextLoad === 'function') ? eqTextLoad() : [];
+    if (_eqWide + _eqSingle > 0 || _eqTxt.length > 0) {
+      lines.push('');
+      lines.push('[등록된 헬스장 기구 / 전경사진]');
+      if (_eqWide + _eqSingle > 0) lines.push('- 전경사진: ' + _eqWide + '장 / 개별 기구 사진: ' + _eqSingle + '장');
+      if (_eqNames.length) lines.push('- 사진 메모: ' + _eqNames.slice(0, 20).join(', ') + (_eqNames.length > 20 ? ' 외 ' + (_eqNames.length - 20) + '건' : ''));
+      if (_eqTxt.length) lines.push('- 등록된 기구 모델명: ' + _eqTxt.map(function(x){ return x.name; }).slice(0, 30).join(', ') + (_eqTxt.length > 30 ? ' 외 ' + (_eqTxt.length - 30) + '건' : ''));
+      if (_eqWide > 0) lines.push('- (함께 첨부할 전경사진을 보고 보이는 머신·랙·케이블·덤벨을 먼저 구역별로 식별한 뒤, 해당 기구로 가능한 종목·대체 운동을 제안해줘)');
+    }
+        return lines.join('\n');
   }
 
   function updateCoachPromptCard(){
@@ -5393,7 +5445,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
       ['pt_logs_' + TODAY + '_' + splitId, log ? '저장됨 · ' + fmt(log.total) + 'kg · ' + log.sets + '세트' : '아직 저장 전'],
       ['pt_set_' + TODAY + '_' + splitId + '_*', '세트별 무게·횟수·완료'],
       ['pt_sub_' + TODAY + '_' + splitId + '_*', '대체 운동 선택'],
-      ['pt_eq_photo_0..7', eqCount() > 0 ? '기구 사진 ' + eqCount() + '장 (압축 Data URL)' : '(비어 있음)'],
+      ['pt_eq_photo_0..999', eqCount() > 0 ? '기구 사진 ' + eqCount() + '장 (압축 Data URL)' : '(비어 있음)'],
       ['pt_eq_meta', eqCount() > 0 ? '기구 ' + eqCount() + '장 · 부위·기구명 메모' : '(비어 있음)']
     ];
     var kv = '';
@@ -5822,23 +5874,28 @@ html[data-theme="light"] .ob-step b{color:#fff}
 
   /* ---------------- 내 헬스장 기구 사진 (사용자별 · api/state) ----------------
      사진은 올리는 순간 브라우저 canvas 에서 가로 420px · JPEG 로 줄여 Data URL 로 만들고,
-     pt_eq_photo_0..7 (사진) + pt_eq_meta (부위·기구명 메모) 로 X-User 별 저장한다.
+     pt_eq_photo_0..999 (사진) + pt_eq_meta (부위·기구명 메모) 로 X-User 별 저장한다.
      사진과 기록을 키로 나누어 한 값·한 응답이 너무 커지지 않게 한다.
      보기 전용 링크(체험 모드)에서는 화면 미리보기만 되고 저장은 되지 않는다. */
   var EQ = {
-    MAX: 8,
-    MAX_CHARS: 15000,        /* 사진 한 장(Data URL) 상한 ≈ 11KB JPEG · 8장이면 약 120KB */
+    MAX: 1000,
+    MAX_CHARS: 15000,        /* 개별 기구 사진 상한 ≈ 11KB JPEG */
     MAXW: 420,
     QUAL: 0.70,
+    WIDE_MAX_CHARS: 240000,  /* 전경사진(고화질) 상한 ≈ 180KB JPEG · 다중 기구 식별용 */
+    WIDE_MAXW: 1280,
+    WIDE_QUAL: 0.80,
     META: 'pt_eq_meta',
     PHOTO: 'pt_eq_photo_',
     PART: [
+      { id: 'wide',  name: '전경사진' },
       { id: 'chest', name: '가슴·삼두' },
       { id: 'back',  name: '등·이두' },
       { id: 'legs',  name: '하체·어깨' },
       { id: 'home',  name: '홈트' },
       { id: 'etc',   name: '기타' }
     ],
+    mode: 'auto',            /* 'auto' | 'wide' | 'std' */
     photos: [], items: [], sig: '', busy: false
   };
 
@@ -5873,9 +5930,12 @@ html[data-theme="light"] .ob-step b{color:#fff}
   }
 
   function eqSaveMeta(){
-    var items = [];
+    var items = [], last = -1;
     for (var i = 0; i < EQ.MAX; i++) {
-      var it = EQ.items[i] || {};
+      if (EQ.photos[i] || (EQ.items[i] && EQ.items[i].name)) last = i;
+    }
+    for (var j = 0; j <= last; j++) {
+      var it = EQ.items[j] || {};
       items.push({ part: it.part || 'etc', name: it.name || '' });
     }
     lsSet(EQ.META, JSON.stringify({ v: 1, items: items }));
@@ -5899,6 +5959,19 @@ html[data-theme="light"] .ob-step b{color:#fff}
   }
 
   function eqRender(){
+    var modeRow = $('#eq-mode-row');
+    if (modeRow) {
+      modeRow.addEventListener('click', function(e){
+        var b = e.target && e.target.closest ? e.target.closest('[data-eqmode]') : null;
+        if (!b) return;
+        EQ.mode = b.getAttribute('data-eqmode') || 'auto';
+        var btns = modeRow.querySelectorAll('[data-eqmode]');
+        for (var m = 0; m < btns.length; m++) btns[m].setAttribute('aria-pressed', btns[m] === b ? 'true' : 'false');
+        var lbl = EQ.mode === 'wide' ? '전경사진(1280px 고화질)' : (EQ.mode === 'std' ? '일반(경량)' : '자동(가로 전경사진은 고화질)');
+        eqStatus('업로드 모드: ' + lbl, false);
+      });
+    }
+
     var grid = $('#eq-grid');
     if (grid) {
       var html = '';
@@ -5960,7 +6033,12 @@ html[data-theme="light"] .ob-step b{color:#fff}
         try {
           var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
           if (!w0 || !h0) { reject(new Error('no_size')); return; }
-          var tries = [[EQ.MAXW, EQ.QUAL], [EQ.MAXW, 0.6], [360, 0.55], [320, 0.5], [280, 0.45], [240, 0.4]];
+          var ratio = w0 / h0;
+          var isWide = (EQ.mode === 'wide') || (EQ.mode === 'auto' && ratio >= 1.35);
+          var tries = isWide
+            ? [[EQ.WIDE_MAXW, EQ.WIDE_QUAL], [1080, 0.75], [960, 0.70], [840, 0.65], [720, 0.60]]
+            : [[EQ.MAXW, EQ.QUAL], [EQ.MAXW, 0.6], [360, 0.55], [320, 0.5], [280, 0.45], [240, 0.4]];
+          var maxChars = isWide ? EQ.WIDE_MAX_CHARS : EQ.MAX_CHARS;
           var out = '';
           for (var t = 0; t < tries.length; t++) {
             var sc = Math.min(1, tries[t][0] / w0);
@@ -5973,9 +6051,9 @@ html[data-theme="light"] .ob-step b{color:#fff}
             cx.drawImage(img, 0, 0, cw, ch);
             out = cv.toDataURL('image/jpeg', tries[t][1]);
             cv.width = 1; cv.height = 1;             /* 캔버스 메모리 바로 놓기 */
-            if (out.length <= EQ.MAX_CHARS) break;
+            if (out.length <= maxChars) break;
           }
-          resolve(out);
+          resolve({ data: out, isWide: isWide });
         } catch(e) { reject(e); }
       };
       img.onerror = function(){ try { URL.revokeObjectURL(url); } catch(e) {} reject(new Error('decode')); };
@@ -6005,23 +6083,29 @@ html[data-theme="light"] .ob-step b{color:#fff}
         if (!msg) msg = '사진을 올리지 못했어요';
         msg += ' · ' + n + '/' + EQ.MAX + '장';
         if (done === 1 && !failed && !skipped) msg += '. 부위와 기구명을 적어 두면 AI가 더 잘 골라요';
+        eqSaveMeta();
+        eqRender();
         eqStatus(msg, failed > 0);
         eqFlushNow();
         return;
       }
       var f = list[idx++];
       eqStatus('사진 정리하는 중… (' + idx + '/' + list.length + ')', false);
-      eqCompress(f).then(function(data){
+      eqCompress(f).then(function(res){
         var slot = eqFirstFree();
         if (slot < 0) { EQ.busy = false; return; }
+        var data = (res && typeof res === 'object') ? res.data : res;
+        var isWide = !!(res && typeof res === 'object' && res.isWide);
         var it = EQ.items[slot] || { part: 'etc', name: '' };
         EQ.photos[slot] = data;
-        it.part = eqPartOk(splitId) ? splitId : 'etc';   /* 지금 보는 분할을 기본 부위로 */
+        it.part = isWide ? 'wide' : (eqPartOk(splitId) ? splitId : 'etc');
         EQ.items[slot] = it;
         lsSet(EQ.PHOTO + slot, data);
-        eqSaveMeta();
-        eqRender();
-        eqFlushNow();          /* 한 장씩 바로 저장해 요청 본문이 커지지 않게 */
+        if (idx % 10 === 0 || idx === list.length) {
+          eqSaveMeta();
+          eqRender();
+          eqFlushNow();
+        }
         next();
       }).catch(function(){
         failed++;
@@ -6357,6 +6441,193 @@ html[data-theme="light"] .ob-step b{color:#fff}
   }
 
   eqBind();
+
+  /* ===== 헬스장 기구 제품명 검색 · 등록 (오프라인 카탈로그 + 웹 검색 링크) ===== */
+  var EQ_TXT_KEY = 'pt_eq_text_list';
+  var EQ_CATALOG = [
+    /* 가슴 (Hammer Strength / Technogym / Cybex / Life Fitness / NewTech / Panatta / Lexco) */
+    { b:'Hammer Strength', m:'Iso-Lateral Chest Press (해머스트렝스 체스트 프레스)', p:'chest', k:'체스트 프레스 가슴 머신 iso lateral chest press' },
+    { b:'Hammer Strength', m:'Iso-Lateral Incline Press (해머스트렝스 인클라인 프레스)', p:'chest', k:'인클라인 프레스 윗가슴 incline press' },
+    { b:'Hammer Strength', m:'Iso-Lateral Decline Press (해머스트렝스 디클라인 프레스)', p:'chest', k:'디클라인 프레스 아랫가슴 decline press' },
+    { b:'Hammer Strength', m:'Iso-Lateral Wide Chest (해머스트렝스 와이드 체스트)', p:'chest', k:'와이드 체스트 wide chest' },
+    { b:'Technogym', m:'Pure Strength Chest Press (테크노짐 퓨어 체스트 프레스)', p:'chest', k:'테크노짐 체스트 프레스 가슴' },
+    { b:'Technogym', m:'Selection Pro Chest Press (테크노짐 셀렉션 체스트 프레스)', p:'chest', k:'테크노짐 셀렉션 핀타입 체스트 프레스' },
+    { b:'Technogym', m:'Selection Pro Pectoral (테크노짐 펙토럴 플라이)', p:'chest', k:'펙덱 플라이 펙토럴 가슴 pectoral fly' },
+    { b:'Cybex', m:'Eagle NX Chest Press (사이벡스 이글 체스트 프레스)', p:'chest', k:'사이벡스 이글 체스트 프레스' },
+    { b:'Cybex', m:'Eagle NX Fly / Rear Delt (사이벡스 펙덱/리어델트)', p:'chest', k:'사이벡스 펙덱 플라이 후면어깨 fly rear delt' },
+    { b:'Life Fitness', m:'Insignia Series Chest Press (라이프피트니스 체스트 프레스)', p:'chest', k:'라이프피트니스 체스트 프레스' },
+    { b:'Life Fitness', m:'Signature Cable Cross Over (라이프피트니스 케이블 크로스오버)', p:'chest', k:'케이블 크로스오버 cable crossover' },
+    { b:'NewTech', m:'M-TOR Chest Press (뉴텍 엠토르 체스트 프레스)', p:'chest', k:'뉴텍 체스트 프레스 가슴' },
+    { b:'NewTech', m:'M-TOR Incline Chest Press (뉴텍 엠토르 인클라인 프레스)', p:'chest', k:'뉴텍 인클라인 프레스 윗가슴' },
+    { b:'NewTech', m:'M-TOR Pec Deck Fly (뉴텍 엠토르 펙덱 플라이)', p:'chest', k:'뉴텍 펙덱 플라이 가슴' },
+    { b:'Panatta', m:'Super Horizontal Bench Press (파나타 벤치 프레스)', p:'chest', k:'파나타 체스트 벤치 프레스' },
+    { b:'Lexco', m:'Master Chest Press (렉스코 마스터 체스트 프레스)', p:'chest', k:'렉스코 체스트 프레스' },
+    { b:'공용', m:'파워랙 / 스미스 머신 (Power Rack / Smith Machine)', p:'chest', k:'파워랙 하프랙 스미스머신 smith rack' },
+    /* 등 */
+    { b:'Hammer Strength', m:'Iso-Lateral Front Lat Pulldown (해머스트렝스 프론트 랫풀다운)', p:'back', k:'해머스트렝스 랫풀다운 등 lat pulldown' },
+    { b:'Hammer Strength', m:'Iso-Lateral High Row (해머스트렝스 하이 로우)', p:'back', k:'해머스트렝스 하이 로우 high row 등' },
+    { b:'Hammer Strength', m:'Iso-Lateral Low Row (해머스트렝스 로우 로우)', p:'back', k:'해머스트렝스 로우 로우 low row 등' },
+    { b:'Hammer Strength', m:'Iso-Lateral DY Row (해머스트렝스 DY 로우)', p:'back', k:'해머스트렝스 dy row 등' },
+    { b:'Hammer Strength', m:'MTS Seated Row (해머스트렝스 시티드 로우)', p:'back', k:'시티드 로우 등 seated row' },
+    { b:'Technogym', m:'Pure Strength Low Row (테크노짐 퓨어 로우 로우)', p:'back', k:'테크노짐 로우 로우 등' },
+    { b:'Technogym', m:'Selection Pro Lat Machine (테크노짐 랫풀다운)', p:'back', k:'테크노짐 랫풀다운 등' },
+    { b:'Cybex', m:'Eagle NX Row / Lat Pulldown (사이벡스 로우/랫풀다운)', p:'back', k:'사이벡스 로우 랫풀다운 등' },
+    { b:'Life Fitness', m:'Signature Assist Chin/Dip (라이프피트니스 어시스트 풀업/딥스)', p:'back', k:'어시스트 풀업 딥스 턱걸이 assist chin dip' },
+    { b:'NewTech', m:'M-TOR Dual Pulley Lat Pulldown (뉴텍 랫풀다운)', p:'back', k:'뉴텍 랫풀다운 등' },
+    { b:'NewTech', m:'M-TOR T-Bar Row (뉴텍 티바로우)', p:'back', k:'뉴텍 티바로우 t-bar row 등' },
+    { b:'NewTech', m:'M-TOR Seated Cable Row (뉴텍 시티드 케이블 로우)', p:'back', k:'뉴텍 시티드 로우 케이블 등' },
+    { b:'Panatta', m:'Super High Row (파나타 슈퍼 하이 로우)', p:'back', k:'파나타 하이 로우 등' },
+    { b:'Hoist', m:'ROC-IT Lat Pulldown (호이스트 랫풀다운)', p:'back', k:'호이스트 랫풀다운 등' },
+    /* 하체 */
+    { b:'Hammer Strength', m:'Linear Leg Press 45° (해머스트렝스 레그 프레스)', p:'legs', k:'해머스트렝스 레그프레스 하체 leg press' },
+    { b:'Hammer Strength', m:'V-Squat / Hack Squat (해머스트렝스 브이스쿼트/핵스쿼트)', p:'legs', k:'핵스쿼트 브이스쿼트 hack squat v-squat' },
+    { b:'Hammer Strength', m:'Pendulum Squat (해머스트렝스 펜듈럼 스쿼트)', p:'legs', k:'펜듈럼 스쿼트 하체 pendulum' },
+    { b:'Technogym', m:'Pure Strength Leg Press (테크노짐 퓨어 레그 프레스)', p:'legs', k:'테크노짐 레그프레스 하체' },
+    { b:'Technogym', m:'Selection Pro Leg Extension (테크노짐 레그 익스텐션)', p:'legs', k:'테크노짐 레그익스텐션 앞허벅지 leg extension' },
+    { b:'Technogym', m:'Selection Pro Leg Curl (테크노짐 레그 컬)', p:'legs', k:'테크노짐 레그컬 햄스트링 leg curl' },
+    { b:'Cybex', m:'Eagle NX Hip Abductor/Adductor (사이벡스 힙 어브덕션/어덕션)', p:'legs', k:'사이벡스 어브덕션 어덕션 힙 중둔근' },
+    { b:'NewTech', m:'M-TOR Power Leg Press (뉴텍 파워 레그프레스)', p:'legs', k:'뉴텍 레그프레스 하체' },
+    { b:'NewTech', m:'M-TOR Hip Thrust (뉴텍 힙 쓰러스트 머신)', p:'legs', k:'뉴텍 힙쓰러스트 엉덩이 hip thrust' },
+    { b:'NewTech', m:'M-TOR Leg Extension (뉴텍 레그 익스텐션)', p:'legs', k:'뉴텍 레그익스텐션 하체' },
+    { b:'NewTech', m:'M-TOR Lying/Seated Leg Curl (뉴텍 레그 컬)', p:'legs', k:'뉴텍 레그컬 햄스트링' },
+    { b:'Precor', m:'Discovery Angled Leg Press (프리코 레그프레스)', p:'legs', k:'프리코 레그프레스 하체' },
+    { b:'Matrix', m:'Magnum Standing Calf Raise (매트릭스 카프 레이즈)', p:'legs', k:'매트릭스 카프레이즈 종아리 calf' },
+    /* 어깨·팔 */
+    { b:'Hammer Strength', m:'Iso-Lateral Shoulder Press (해머스트렝스 숄더 프레스)', p:'shld', k:'해머스트렝스 숄더프레스 어깨 shoulder press' },
+    { b:'NewTech', m:'M-TOR Lateral Raise (뉴텍 사레레 머신)', p:'shld', k:'뉴텍 사레레 사이드레터럴레이즈 어깨 lateral raise' },
+    { b:'Technogym', m:'Selection Pro Shoulder Press (테크노짐 숄더 프레스)', p:'shld', k:'테크노짐 숄더프레스 어깨' },
+    { b:'Cybex', m:'Eagle NX Arm Curl (사이벡스 암 컬/이두 머신)', p:'arms', k:'사이벡스 암컬 이두 biceps curl' },
+    { b:'Hammer Strength', m:'MTS Triceps Extension (해머스트렝스 트라이셉스 익스텐션)', p:'arms', k:'삼두 머신 트라이셉스 triceps' },
+    { b:'Nautilus', m:'Impact Preacher Curl (노틸러스 프리처 컬)', p:'arms', k:'노틸러스 프리처컬 이두 preacher curl' },
+    /* 공용 유산소/프리웨이트 */
+    { b:'Life Fitness', m:'Elevation Treadmill (라이프피트니스 트레드밀/런닝머신)', p:'etc', k:'런닝머신 트레드밀 treadmill 유산소' },
+    { b:'Concept2', m:'RowErg (컨셉2 로잉머신)', p:'etc', k:'로잉머신 컨셉2 concept2 유산소' },
+    { b:'StairMaster', m:'Gauntlet 8 Series (천국의 계단/스텝밀)', p:'etc', k:'천국의계단 스텝밀 stairmaster' },
+    { b:'공용', m:'덤벨 랙 / 벤치 (Dumbbells & Adjustable Bench)', p:'etc', k:'덤벨 인클라인벤치 플랫벤치 dumbbell' }
+  ];
+
+  var EQ_PART_LABEL = { wide:'전경', chest:'가슴', back:'등', legs:'하체', shld:'어깨', arms:'팔', home:'홈트', etc:'기타' };
+
+  function eqTextLoad(){
+    var raw = lsGet(EQ_TXT_KEY);
+    if (!raw) return [];
+    try { var a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+  }
+  function eqTextSave(arr){ lsSet(EQ_TXT_KEY, JSON.stringify(arr || [])); }
+
+  function eqTextRender(){
+    var list = eqTextLoad();
+    var el = $('#eq-text-list'), emp = $('#eq-text-empty'), cnt = $('#eq-text-count');
+    if (cnt) cnt.textContent = list.length + '개';
+    if (emp) emp.hidden = list.length > 0;
+    if (!el) return;
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var pl = EQ_PART_LABEL[it.part] || '기타';
+      html += '<div class="eq-txt-item">'
+        + '<span class="et-part">' + esc(pl) + '</span>'
+        + '<span class="et-name" title="' + esc(it.name) + '">' + esc(it.name) + '</span>'
+        + '<button type="button" class="et-del" data-etdel="' + i + '" aria-label="삭제">✕</button>'
+        + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function eqTextAdd(name, part){
+    name = String(name || '').trim().slice(0, 120);
+    if (!name) return;
+    var list = eqTextLoad();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].name.toLowerCase() === name.toLowerCase()) {
+        eqStatus('이미 등록된 기구입니다: ' + name, false);
+        return;
+      }
+    }
+    list.push({ name: name, part: part || (typeof splitId !== 'undefined' && EQ_PART_LABEL[splitId] ? splitId : 'etc') });
+    eqTextSave(list);
+    eqTextRender();
+    var inp = $('#eq-text-input'), sugg = $('#eq-text-sugg');
+    if (inp) inp.value = '';
+    if (sugg) { sugg.innerHTML = ''; sugg.hidden = true; }
+    eqStatus('기구 등록 완료: ' + name, false);
+    if (typeof eqFlushNow === 'function') eqFlushNow();
+  }
+
+  function eqTextSearchRender(q){
+    var sugg = $('#eq-text-sugg');
+    if (!sugg) return;
+    q = String(q || '').trim().toLowerCase();
+    if (!q) { sugg.innerHTML = ''; sugg.hidden = true; return; }
+    var tokens = q.split(/\s+/).filter(Boolean);
+    var hits = [];
+    for (var i = 0; i < EQ_CATALOG.length; i++) {
+      var c = EQ_CATALOG[i];
+      var hay = (c.b + ' ' + c.m + ' ' + c.k + ' ' + (EQ_PART_LABEL[c.p] || '')).toLowerCase();
+      var ok = true;
+      for (var t = 0; t < tokens.length; t++) if (hay.indexOf(tokens[t]) < 0) { ok = false; break; }
+      if (ok) hits.push(c);
+      if (hits.length >= 12) break;
+    }
+    var html = '';
+    for (var j = 0; j < hits.length; j++) {
+      var hh = hits[j];
+      html += '<button type="button" class="eq-sugg-item" data-etname="' + esc(hh.m) + '" data-etpart="' + esc(hh.p) + '">'
+        + '<span>' + esc(hh.m) + '</span>'
+        + '<small>' + esc(EQ_PART_LABEL[hh.p] || '기타') + ' · 추가</small></button>';
+    }
+    if (!hits.length) {
+      html = '<div class="eq-txt-empty" style="margin:2px 4px;">일치하는 기본 모델이 없습니다. <b>직접 등록</b>하거나 <b>웹 검색</b>으로 정확한 모델명을 찾아보세요.</div>';
+    }
+    sugg.innerHTML = html;
+    sugg.hidden = false;
+  }
+
+  function eqTextBind(){
+    var inp = $('#eq-text-input'), addBtn = $('#eq-text-add'), webBtn = $('#eq-text-web');
+    var sugg = $('#eq-text-sugg'), listEl = $('#eq-text-list');
+    if (inp) {
+      inp.addEventListener('input', function(){ eqTextSearchRender(this.value); });
+      inp.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') { e.preventDefault(); eqTextAdd(this.value); }
+      });
+    }
+    if (addBtn && inp) {
+      addBtn.addEventListener('click', function(){ eqTextAdd(inp.value); });
+    }
+    if (webBtn && inp) {
+      webBtn.addEventListener('click', function(){
+        var q = String(inp.value || '').trim();
+        if (!q) { eqStatus('검색할 브랜드나 기구명을 입력해 주세요.', true); inp.focus(); return; }
+        var url = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' 헬스 기구 모델명');
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    }
+    if (sugg) {
+      sugg.addEventListener('click', function(e){
+        var b = e.target && e.target.closest ? e.target.closest('[data-etname]') : null;
+        if (!b) return;
+        eqTextAdd(b.getAttribute('data-etname'), b.getAttribute('data-etpart'));
+      });
+    }
+    if (listEl) {
+      listEl.addEventListener('click', function(e){
+        var b = e.target && e.target.closest ? e.target.closest('[data-etdel]') : null;
+        if (!b) return;
+        var idx = parseInt(b.getAttribute('data-etdel'), 10);
+        var arr = eqTextLoad();
+        if (idx >= 0 && idx < arr.length) {
+          arr.splice(idx, 1);
+          eqTextSave(arr);
+          eqTextRender();
+          if (typeof eqFlushNow === 'function') eqFlushNow();
+        }
+      });
+    }
+    eqTextRender();
+  }
+  eqTextBind();
+
   bindMemo();
   bindCond();
   paintAll();
@@ -6543,8 +6814,8 @@ html[data-theme="light"] .ob-step b{color:#fff}
     ]
   };
   var _swSource = [
-    "/* 내손안에PT v3.5 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */",
-    "const CACHE = 'pt-coach-v3-cache-8-title';",
+    "/* 내손안에PT v3.8 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */",
+    "const CACHE = 'pt-coach-v3-cache-11-eqsearch';",
     "const SHELL = ['./', './index.html', './manifest.webmanifest'];",
     "self.addEventListener('install', (e) => {",
     "  self.skipWaiting();",
