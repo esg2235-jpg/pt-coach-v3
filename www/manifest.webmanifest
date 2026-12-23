@@ -1,6 +1,6 @@
 {
-  "name": "3분할 PT 코치",
-  "short_name": "PT 코치",
+  "name": "내손안에PT",
+  "short_name": "내손안에PT",
   "description": "가슴·등·하체·홈트 3분할 운동 기록, 휴식 타이머, 다관절 해부학 자세 가이드, 오프라인 JSON 백업",
   "start_url": "./",
   "scope": "./",
