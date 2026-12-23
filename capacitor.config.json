@@ -1,0 +1,11 @@
+{
+  "appId": "com.dragon.ptcoach",
+  "appName": "3분할 PT 코치",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
