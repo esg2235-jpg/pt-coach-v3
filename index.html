@@ -106,6 +106,12 @@ a{color:inherit}
 }
 .masthead h1{font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.15}
 .masthead h1 span{font-weight:500; color:var(--board-muted)}
+.app-ver{
+  display:inline-block; vertical-align:middle; margin-left:6px; padding:1px 6px;
+  border-radius:99px; border:1px solid rgba(255,255,255,.24); background:rgba(255,255,255,.12);
+  font-family:var(--f-mono); font-style:normal; font-size:10px; font-weight:700;
+  letter-spacing:.02em; color:var(--board-ink); line-height:1.45; white-space:nowrap;
+}
 .mh-date{
   text-align:right; position:relative; z-index:1; flex:0 0 auto;
   padding-left:10px; border-left:1px solid rgba(255,255,255,.14);
@@ -1548,7 +1554,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   </div>
   <div class="mh-text">
     <p class="eyebrow">PT · 무/3/4/5분할 · 홈트</p>
-    <h1>내손안에<span>PT</span></h1>
+    <h1>내손안에<span>PT</span><em class="app-ver" id="app-ver-badge">v3.9</em></h1>
   </div>
   <div class="mh-actions">
     <button type="button" class="mh-theme" id="theme-toggle" aria-label="화면 테마 전환 (자동/라이트/다크)" title="화면 테마 전환">◐</button>
@@ -2322,7 +2328,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   <div class="card p-home" id="pwa-card">
     <div class="card-head">
       <h2>PWA · 오프라인 설치 패키지</h2>
-      <span class="tag" id="pwa-mode-tag">단독 웹앱</span>
+      <span class="tag" id="pwa-mode-tag">v3.9 · 단독 웹앱</span>
     </div>
     <p class="bk-lead">이 파일은 단독으로도 바로 실행됩니다. HTTPS 정적 호스팅(GitHub Pages · Netlify 등)에 올려 <b>오프라인 설치형 PWA</b>로 쓸 때는 아래 파일 2개를 같은 폴더에 함께 넣어 주세요.</p>
     <div class="pwa-card-grid">
@@ -6827,7 +6833,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   };
   var _swSource = [
     "/* 내손안에PT v3.9 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */",
-    "const CACHE = 'pt-coach-v3-cache-12-v39';",
+    "const CACHE = 'pt-coach-v3-cache-13-v39';",
     "const SHELL = ['./', './index.html', './manifest.webmanifest'];",
     "self.addEventListener('install', (e) => {",
     "  self.skipWaiting();",
@@ -6906,7 +6912,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
     var isStandalone = false;
     try { isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch(e) {}
     var mt = $('#pwa-mode-tag');
-    if (mt) mt.textContent = isStandalone ? '설치됨(Standalone)' : '브라우저 실행 중';
+    if (mt) mt.textContent = 'v3.9 · ' + (isStandalone ? '설치됨(Standalone)' : '브라우저 실행 중');
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       var _swReloading = false;
