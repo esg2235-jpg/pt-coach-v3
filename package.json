@@ -1,8 +1,8 @@
 {
   "name": "pt-coach-3split-android",
-  "version": "3.0.0",
+  "version": "3.9.0",
   "private": true,
-  "description": "3분할 PT 코치 v3 Android APK (Capacitor)",
+  "description": "내손안에PT v3.9 Android APK (Capacitor)",
   "scripts": {
     "cap:init": "npx cap add android",
     "cap:sync": "npx cap sync android",
