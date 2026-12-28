@@ -2,8 +2,6 @@ name: Build Android APK (3분할 PT 코치 v3)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
 
 jobs:
   build-apk:
