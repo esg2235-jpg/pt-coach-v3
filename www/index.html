@@ -2422,6 +2422,32 @@ html[data-theme="light"] .ob-step b{color:#fff}
   <div class="v3-modal" id="v3-modal"></div>
 </div>
 
+<div class="v32-backdrop" id="report-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rp-title">
+  <div class="v32-modal" id="rp-modal-box">
+    <h3 id="rp-title">운동 완료 리포트</h3>
+    <p class="v32-sub" id="rp-sub"></p>
+    <div class="rp-kpis" id="rp-kpis"></div>
+    <p class="rp-comment" id="rp-comment"></p>
+    <ul class="rp-list" id="rp-list"></ul>
+    <div class="v32-actions">
+      <button type="button" id="rp-copy-btn">리포트 복사</button>
+      <button type="button" class="primary" id="rp-close-btn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="v32-backdrop" id="add-ex-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ax-title">
+  <div class="v32-modal" id="ax-modal-box">
+    <h3 id="ax-title">추천운동 선택 · 추가</h3>
+    <p class="v32-sub" id="ax-sub">프리웨이트 · 머신/케이블 · 맨몸/밴드별로 골라 추가하세요. (실사 자세 사진·기록·리포트 자동 연동)</p>
+    <div class="ax-cats" id="ax-cats" role="tablist" aria-label="운동 장비 구분"></div>
+    <div class="ax-list" id="ax-list"></div>
+    <div class="v32-actions">
+      <button type="button" class="primary" id="ax-close-btn">완료</button>
+    </div>
+  </div>
+</div>
+
 <!-- rest timer running bar -->
 <div class="rest-run" id="rest-run" role="status" aria-live="polite" hidden>
   <div class="rr-time" id="rr-time" aria-live="polite">01:30</div>
@@ -6685,6 +6711,10 @@ html[data-theme="light"] .ob-step b{color:#fff}
     if (bg) bg.addEventListener('click', function(e){ if (e.target === bg) closeV3Modal(); });
     document.addEventListener('keydown', function(e){
       if (e.key === 'Escape') {
+        var rp = $('#report-modal');
+        if (rp && !rp.hidden) { closeWorkoutReport(); return; }
+        var ax = $('#add-ex-modal');
+        if (ax && !ax.hidden) { closeAddExModal(); return; }
         if (bg && !bg.hidden) { closeV3Modal(); return; }
         if (SIM && SIM.el) closePose();
       }
@@ -7085,31 +7115,5 @@ html[data-theme="light"] .ob-step b{color:#fff}
   });
 })();
 </script>
-
-<div class="v32-backdrop" id="report-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rp-title">
-  <div class="v32-modal" id="rp-modal-box">
-    <h3 id="rp-title">운동 완료 리포트</h3>
-    <p class="v32-sub" id="rp-sub"></p>
-    <div class="rp-kpis" id="rp-kpis"></div>
-    <p class="rp-comment" id="rp-comment"></p>
-    <ul class="rp-list" id="rp-list"></ul>
-    <div class="v32-actions">
-      <button type="button" id="rp-copy-btn">리포트 복사</button>
-      <button type="button" class="primary" id="rp-close-btn">닫기</button>
-    </div>
-  </div>
-</div>
-
-<div class="v32-backdrop" id="add-ex-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ax-title">
-  <div class="v32-modal" id="ax-modal-box">
-    <h3 id="ax-title">추천운동 선택 · 추가</h3>
-    <p class="v32-sub" id="ax-sub">프리웨이트 · 머신/케이블 · 맨몸/밴드별로 골라 추가하세요. (실사 자세 사진·기록·리포트 자동 연동)</p>
-    <div class="ax-cats" id="ax-cats" role="tablist" aria-label="운동 장비 구분"></div>
-    <div class="ax-list" id="ax-list"></div>
-    <div class="v32-actions">
-      <button type="button" class="primary" id="ax-close-btn">완료</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
