@@ -4401,33 +4401,34 @@ html[data-theme="light"] .ob-step b{color:#fff}
   var CARDIO_MACHINES = [
     { id:'mtm', name:'마이마운틴', en:'MTN · 경사 걷기' },
     { id:'tread', name:'러닝머신', en:'TREADMILL' },
+    { id:'stair', name:'천국의 계단', en:'STAIRMASTER' },
     { id:'row', name:'로잉머신', en:'ROWING' },
     { id:'ski', name:'스키머신', en:'SKIERG' }
   ];
   var CARDIO_PLAN = {
     chest: {
       en:'CARDIO · CHEST / TRI',
-      rec:'마이마운틴·러닝머신 <b>15~25분</b> 또는 로잉·스키머신 <b>15~25분</b>',
-      note:'가슴·삼두 날은 상체·전신 어느 쪽도 무난합니다. 팔이 지쳤으면 경사 걷기·러닝머신, 기분 전환은 로잉·스키로.',
-      pick:{ mtm:20, tread:20, row:15, ski:15 }
+      rec:'마이마운틴·러닝머신·천국의 계단 <b>15~25분</b> 또는 로잉·스키머신 <b>15~25분</b>',
+      note:'가슴·삼두 날은 상체·전신 어느 쪽도 무난합니다. 팔이 지쳤으면 경사 걷기·러닝머신·천국의 계단, 기분 전환은 로잉·스키로.',
+      pick:{ mtm:20, tread:20, stair:15, row:15, ski:15 }
     },
     back: {
       en:'CARDIO · BACK / BI',
-      rec:'마이마운틴·러닝머신(경사 걷기) <b>20~30분</b>',
-      note:'등·이두 날은 로잉·스키머신이 방금 쓴 등·팔 피로와 겹칩니다. 다리·심폐만 쓰는 경사 걷기나 가벼운 러닝머신이 회복에 낫습니다.',
-      pick:{ mtm:25, tread:20, row:0, ski:0 }
+      rec:'마이마운틴·러닝머신·천국의 계단 <b>20~30분</b>',
+      note:'등·이두 날은 로잉·스키머신이 방금 쓴 등·팔 피로와 겹칩니다. 다리·심폐만 쓰는 경사 걷기·천국의 계단이나 가벼운 러닝머신이 회복에 낫습니다.',
+      pick:{ mtm:25, tread:20, stair:20, row:0, ski:0 }
     },
     legs: {
       en:'CARDIO · LEGS / SH',
       rec:'가벼운 마이마운틴 <b>15~20분</b> 또는 스키머신 <b>15분</b>',
       note:'하체·어깨 날은 다리를 이미 많이 썼으니 경사를 낮춘 마이마운틴이나 상체 위주 스키머신이 좋습니다.',
-      pick:{ mtm:15, tread:0, row:0, ski:15 }
+      pick:{ mtm:15, tread:0, stair:0, row:0, ski:15 }
     },
     home: {
       en:'CARDIO · HOME WORKOUT',
-      rec:'가벼운 유산소 <b>15~20분</b> (경사 걷기 · 러닝머신 · 로잉 중 편한 것)',
+      rec:'가벼운 유산소 <b>15~20분</b> (경사 걷기 · 러닝머신 · 천국의 계단 · 로잉 중 편한 것)',
       note:'홈트 날은 강도를 낮추고, 숨이 차지만 대화가 되는 존2 강도로 짧게 마무리하면 회복에 좋습니다.',
-      pick:{ mtm:15, tread:15, row:10, ski:10 }
+      pick:{ mtm:15, tread:15, stair:15, row:10, ski:10 }
     }
   };
 
