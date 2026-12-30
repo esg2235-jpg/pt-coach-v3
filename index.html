@@ -1948,6 +1948,31 @@ html[data-theme="light"] .ob-step b{color:#fff}
 .fat-cell.mid b{color:var(--legs)}
 .fat-cell.heavy{border-color:var(--chest-line); background:var(--chest-soft)}
 .fat-cell.heavy b{color:var(--warn)}
+.gm-hd-r{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.gm-badge{font-size:10px; font-weight:800; padding:3px 8px; border-radius:99px; border:1px solid var(--line); background:var(--surface-2); color:var(--muted)}
+.gm-badge.live{border-color:var(--run-line); background:var(--run-soft); color:var(--run)}
+.gm-toggle{font-size:11px; font-weight:700; padding:4px 9px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2); cursor:pointer}
+.gm-toggle[aria-expanded="true"]{border-color:var(--run); color:var(--run); background:var(--run-soft)}
+.gm-cfg-box{margin:8px 0 10px; padding:11px; border-radius:12px; border:1px solid var(--run-line); background:var(--bg)}
+.gm-cfg-box[hidden]{display:none}
+.gm-cfg-box label{display:block; font-size:10.5px; font-weight:700; color:var(--ink-2); margin-bottom:7px}
+.gm-cfg-box input[type="url"],.gm-cfg-box input[type="text"],.gm-cfg-box input[type="password"],.gm-cfg-box select{width:100%; margin-top:4px; height:36px; padding:0 9px; border-radius:9px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:12px; outline:none}
+.gm-cfg-box input:focus,.gm-cfg-box select:focus{border-color:var(--run)}
+.gm-row-2{display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:end}
+.gm-check{display:flex !important; align-items:center; gap:7px; padding:8px 9px; border-radius:9px; border:1px solid var(--line); background:var(--surface); cursor:pointer; font-size:11px !important; margin-bottom:7px}
+.gm-check input{accent-color:var(--run); width:15px; height:15px; margin:0}
+.gm-btns{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+.gm-btns button{flex:1 1 auto; height:34px; padding:0 10px; border-radius:9px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:11.5px; font-weight:700; cursor:pointer}
+.gm-btns button.pri{background:var(--run); border-color:var(--run); color:#fff}
+.gm-btns button.danger{color:var(--warn); border-color:var(--chest-line)}
+.gm-meta{font-size:10.5px; color:var(--muted); margin-top:6px; line-height:1.4}
+.gm-status{font-size:11px; font-weight:700; margin-top:5px; min-height:15px}
+.gm-status.ok{color:var(--ok)}
+.gm-status.err{color:var(--warn)}
+.gm-schema{margin-top:8px; border:1px solid var(--line); border-radius:9px; background:var(--surface); padding:7px 9px}
+.gm-schema summary{font-size:11px; font-weight:700; color:var(--ink-2); cursor:pointer}
+.gm-schema pre{margin:7px 0 6px; padding:8px; border-radius:7px; background:var(--surface-2); font-family:var(--f-mono); font-size:10px; line-height:1.4; overflow-x:auto; color:var(--ink-2)}
+.gm-schema-copy{font-size:11px; font-weight:700; padding:4px 9px; border-radius:7px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2); cursor:pointer}
 
 .hist-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:11px 0 5px}
 .hist-head span:first-child{font-size:11px; font-weight:800; color:var(--ink-2)}
@@ -3140,9 +3165,61 @@ html[data-theme="light"] .ob-step b{color:#fff}
   <div class="card" id="garmin-fat-card">
     <div class="card-head">
       <h2>가민 회복 · 컨디션 기록</h2>
-      <span class="tag" id="fat-hist-tag">0일</span>
+      <div class="gm-hd-r">
+        <span class="tag" id="fat-hist-tag">0일</span>
+        <span class="gm-badge" id="gm-badge">미연동</span>
+        <button type="button" class="gm-toggle" id="gm-cfg-toggle" aria-expanded="false">⚙ API 연동</button>
+      </div>
     </div>
-    <p class="run-lead">수면·HRV·바디배터리 기반 일별 회복 컨디션 기록입니다. 오늘 컨디션을 위 카드에서 누르면 자동 갱신됩니다.</p>
+    <p class="run-lead">수면·HRV·바디배터리 기반 일별 회복 컨디션 기록입니다. 개인 가민 API 프록시(Cloudflare Worker·개인 서버 등)를 연동하면 활동·회복·체중·심박을 자동 동기화합니다.</p>
+    <div class="gm-cfg-box" id="gm-cfg-box" hidden>
+      <label>개인 가민 프록시 API URL (HTTPS)
+        <input type="url" id="gm-api-url" placeholder="https://your-garmin-proxy.workers.dev/sync" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Bearer API 키 / 토큰 (선택 · 내 기기 로컬 전용 저장)
+        <div class="ai-key-row">
+          <input type="password" id="gm-api-token" placeholder="토큰 입력 (비워두면 무인증 호출)" autocomplete="off" spellcheck="false">
+          <button type="button" id="gm-token-eye" aria-label="토큰 보기/숨기기">보기</button>
+        </div>
+      </label>
+      <div class="gm-row-2">
+        <label>가져올 기간
+          <select id="gm-days">
+            <option value="7">최근 7일</option>
+            <option value="14" selected>최근 14일</option>
+            <option value="30">최근 30일</option>
+          </select>
+        </label>
+        <label class="gm-check">
+          <input type="checkbox" id="gm-auto" checked>
+          <span>자동 동기화 (6시간마다)</span>
+        </label>
+      </div>
+      <div class="gm-btns">
+        <button type="button" class="pri" id="gm-save">설정 저장</button>
+        <button type="button" class="pri" id="gm-sync-now">지금 동기화</button>
+        <button type="button" id="gm-test">연결 테스트</button>
+        <button type="button" class="danger" id="gm-del">연동 삭제</button>
+      </div>
+      <p class="gm-status" id="gm-status" role="status" aria-live="polite"></p>
+      <p class="gm-meta">마지막 동기화: <b id="gm-last-sync">없음</b> · 보안 원칙: URL과 토큰은 이 기기(<code>ptc_garmin_*</code>)에만 저장되며 JSON 백업 파일이나 코드에 절대 포함되지 않습니다.</p>
+      <details class="gm-schema">
+        <summary>프록시 응답 JSON 예시 형식 보기 (직접 연동용)</summary>
+        <pre id="gm-schema-pre">{
+  "hr": { "rest": 52, "max": 184 },
+  "fatigue": [
+    { "date": "2026-12-30", "status": "good", "bodyBattery": 82, "hrv": 64, "sleepHours": 7.5 }
+  ],
+  "runs": [
+    { "date": "2026-12-30", "km": 6.5, "min": 45, "rpe": 4, "elev": 120, "avgHr": 146, "note": "아침 조깅" }
+  ],
+  "weight": [
+    { "date": "2026-12-30", "kg": 74.2, "fatPct": 16.5, "muscle": 36.1 }
+  ]
+}</pre>
+        <button type="button" class="gm-schema-copy" id="gm-schema-copy">예시 JSON 복사</button>
+      </details>
+    </div>
     <div class="fat-summary" id="fat-summary" hidden></div>
     <div class="fat-grid" id="fat-hist-list"></div>
   </div>
@@ -10290,6 +10367,294 @@ html[data-theme="light"] .ob-step b{color:#fff}
     if (runAdvBtn) runAdvBtn.addEventListener('click', runAdvisorDeepAi);
   })();
 
+  /* ---------------- 개인 가민 API 프록시 연동 · 자동 동기화 (로컬 전용) ----------------
+     보안 원칙: 프록시 URL·Bearer 토큰은 pt_* 저장소가 아닌 로컬 전용 키(ptc_garmin_*)에만 저장되어
+     JSON 백업/내보내기나 공개 빌드에 절대 포함되지 않는다. */
+  var GM_LS = {
+    url: 'ptc_garmin_url',
+    token: 'ptc_garmin_token',
+    days: 'ptc_garmin_days',
+    auto: 'ptc_garmin_auto',
+    last: 'ptc_garmin_last_sync'
+  };
+  var _gmBusy = false;
+  var _gmAutoChecked = false;
+
+  function gmGetCfg(){
+    var u = '', t = '', d = '14', a = true, l = '';
+    try {
+      u = (localStorage.getItem(GM_LS.url) || '').trim();
+      t = (localStorage.getItem(GM_LS.token) || '').trim();
+      d = localStorage.getItem(GM_LS.days) || '14';
+      a = localStorage.getItem(GM_LS.auto) !== '0';
+      l = localStorage.getItem(GM_LS.last) || '';
+    } catch(e) {}
+    if (d !== '7' && d !== '14' && d !== '30') d = '14';
+    return { url: u, token: t, days: d, auto: a, last: l, live: !!u };
+  }
+  function gmSaveCfg(u, t, d, a){
+    try {
+      u = String(u || '').trim();
+      t = String(t || '').trim();
+      if (u) localStorage.setItem(GM_LS.url, u); else localStorage.removeItem(GM_LS.url);
+      if (t) localStorage.setItem(GM_LS.token, t); else localStorage.removeItem(GM_LS.token);
+      localStorage.setItem(GM_LS.days, (d === '7' || d === '30') ? d : '14');
+      localStorage.setItem(GM_LS.auto, a ? '1' : '0');
+    } catch(e) {}
+  }
+  function gmClearCfg(){
+    try {
+      localStorage.removeItem(GM_LS.url);
+      localStorage.removeItem(GM_LS.token);
+      localStorage.removeItem(GM_LS.last);
+    } catch(e) {}
+  }
+  function gmSetStatus(msg, cls){
+    var el = $('#gm-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'gm-status' + (cls ? ' ' + cls : '');
+  }
+  function gmFmtTime(iso){
+    if (!iso) return '없음';
+    var dt = new Date(iso);
+    if (!isFinite(dt.getTime())) return '없음';
+    return (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+  }
+  function gmRefreshUi(){
+    var cfg = gmGetCfg();
+    var badge = $('#gm-badge'), lastEl = $('#gm-last-sync');
+    if (badge) {
+      badge.textContent = cfg.live ? (cfg.auto ? '연동됨 · 자동' : '연동됨') : '미연동';
+      badge.className = 'gm-badge' + (cfg.live ? ' live' : '');
+    }
+    if (lastEl) lastEl.textContent = gmFmtTime(cfg.last);
+    var uIn = $('#gm-api-url'), tIn = $('#gm-api-token'), dSel = $('#gm-days'), aChk = $('#gm-auto');
+    if (uIn && document.activeElement !== uIn) uIn.value = cfg.url;
+    if (tIn && document.activeElement !== tIn) tIn.value = cfg.token;
+    if (dSel) dSel.value = cfg.days;
+    if (aChk) aChk.checked = cfg.auto;
+  }
+  function gmBuildUrl(baseUrl, days){
+    var u = String(baseUrl || '').trim();
+    if (!/^https?:\/\//i.test(u)) throw new Error('HTTPS 또는 HTTP URL 형식을 확인해 주세요');
+    var sep = u.indexOf('?') >= 0 ? '&' : '?';
+    return u + sep + 'days=' + encodeURIComponent(days || '14');
+  }
+  function gmNormDate(raw){
+    var s = String(raw || '').trim().slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  }
+  function gmNormFatItem(item){
+    if (!item || typeof item !== 'object') return '';
+    var st = normFatVal(item.status || item.level || item.fatigue || item.condition || '');
+    if (st) return st;
+    var bb = num(item.bodyBattery != null ? item.bodyBattery : item.body_battery);
+    if (bb > 0) return bb >= 70 ? 'good' : (bb >= 45 ? 'mid' : 'heavy');
+    var rdy = num(item.readiness != null ? item.readiness : item.trainingReadiness);
+    if (rdy > 0) return rdy >= 70 ? 'good' : (rdy >= 45 ? 'mid' : 'heavy');
+    return '';
+  }
+  function gmApplyPayload(data){
+    if (!data || typeof data !== 'object') throw new Error('응답이 JSON 객체 형식이 아닙니다');
+    var root = (data.data && typeof data.data === 'object' && !Array.isArray(data.data)) ? data.data : data;
+    var cntFat = 0, cntRun = 0, cntWt = 0, cntHr = 0;
+
+    /* 1) 심박 기준 (hr.rest / hr.max) */
+    var hr = root.hr || {};
+    var rhr = Math.round(num(hr.rest != null ? hr.rest : (root.restingHr != null ? root.restingHr : root.rhr)));
+    var mhr = Math.round(num(hr.max != null ? hr.max : (root.maxHr != null ? root.maxHr : root.mhr)));
+    if (rhr >= 30 && rhr <= 120) { lsSet('pt_run_rhr', String(rhr)); cntHr++; }
+    if (mhr >= 120 && mhr <= 230) { lsSet('pt_run_mhr', String(mhr)); cntHr++; }
+
+    /* 2) 가민 회복·컨디션 일별 기록 */
+    var fatArr = root.fatigue || root.readiness || root.daily || [];
+    if (Array.isArray(fatArr)) {
+      for (var i = 0; i < fatArr.length; i++) {
+        var fi = fatArr[i], fd = gmNormDate(fi && fi.date);
+        var fv = gmNormFatItem(fi);
+        if (fd && fv) { lsSet('pt_run_fatigue_' + fd, fv); cntFat++; }
+      }
+    }
+
+    /* 3) 러닝·트레일 활동 기록 */
+    var runArr = root.runs || root.activities || [];
+    if (Array.isArray(runArr)) {
+      for (var j = 0; j < runArr.length; j++) {
+        var ri = runArr[j], rd = gmNormDate(ri && (ri.date || ri.startTimeLocal || ri.start_time));
+        if (!rd) continue;
+        var kmVal = num(ri.km != null ? ri.km : (ri.distanceKm != null ? ri.distanceKm : (num(ri.distance) > 100 ? num(ri.distance) / 1000 : ri.distance)));
+        var minVal = num(ri.min != null ? ri.min : (ri.durationMin != null ? ri.durationMin : (num(ri.duration) > 180 ? num(ri.duration) / 60 : ri.duration)));
+        if (!kmVal && !minVal) continue;
+        var elevVal = Math.round(num(ri.elev != null ? ri.elev : (ri.vert != null ? ri.vert : ri.elevationGain)));
+        var rpeVal = Math.round(num(ri.rpe));
+        var memoParts = [];
+        if (ri.note || ri.memo || ri.name) memoParts.push(String(ri.note || ri.memo || ri.name).trim());
+        var avgHr = Math.round(num(ri.avgHr != null ? ri.avgHr : ri.averageHR));
+        if (avgHr > 0) memoParts.push('평균 ' + avgHr + 'bpm');
+        memoParts.push('가민 API');
+        var rObj = {
+          date: rd,
+          type: String(ri.type || (elevVal >= 150 ? 'hill' : 'easy')),
+          status: String(ri.status || 'done'),
+          min: Math.round(minVal),
+          km: Math.round(kmVal * 100) / 100,
+          vert: elevVal,
+          rpe: (rpeVal >= 1 && rpeVal <= 10) ? rpeVal : 0,
+          memo: memoParts.join(' · '),
+          at: new Date().toISOString()
+        };
+        lsSet('pt_run_log_' + rd, JSON.stringify(rObj));
+        cntRun++;
+      }
+    }
+
+    /* 4) 체성분 기록 */
+    var wtArr = root.weight || root.bodyComp || root.body || [];
+    var latestWtDate = '', latestWt = 0, latestMus = 0, latestFat = 0;
+    if (Array.isArray(wtArr)) {
+      for (var w = 0; w < wtArr.length; w++) {
+        var wi = wtArr[w], wd = gmNormDate(wi && wi.date);
+        if (!wd) continue;
+        var kg = num(wi.kg != null ? wi.kg : wi.weight);
+        var fp = num(wi.fatPct != null ? wi.fatPct : wi.bodyFat);
+        var ms = num(wi.muscle != null ? wi.muscle : wi.muscleMass);
+        if (kg > 25 && kg < 250) { lsSet('pt_weight_' + wd, kg.toFixed(1)); cntWt++; }
+        if (fp > 2 && fp < 65) lsSet('pt_fat_pct_' + wd, fp.toFixed(1));
+        if (ms > 10 && ms < 120) lsSet('pt_muscle_' + wd, ms.toFixed(1));
+        if (wd >= latestWtDate) {
+          latestWtDate = wd;
+          if (kg > 25 && kg < 250) latestWt = kg;
+          if (ms > 10 && ms < 120) latestMus = ms;
+          if (fp > 2 && fp < 65) latestFat = fp;
+        }
+      }
+      if (latestWt > 0) lsSet('pt_weight_now', latestWt.toFixed(1));
+      if (latestMus > 0) lsSet('pt_muscle_now', latestMus.toFixed(1));
+      if (latestFat > 0) lsSet('pt_fat_pct_now', latestFat.toFixed(1));
+    }
+
+    return { fat: cntFat, run: cntRun, wt: cntWt, hr: cntHr };
+  }
+  function gmFetch(cfg){
+    var url = gmBuildUrl(cfg.url, cfg.days);
+    var headers = { 'Accept': 'application/json' };
+    if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+    return fetch(url, { method: 'GET', headers: headers }).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' 응답 오류');
+      return res.json();
+    });
+  }
+  function gmSync(opts){
+    opts = opts || {};
+    if (_gmBusy) return Promise.resolve();
+    var cfg = gmGetCfg();
+    if (!cfg.live) {
+      if (!opts.silent) gmSetStatus('먼저 개인 가민 프록시 API URL을 입력·저장해 주세요.', 'err');
+      return Promise.resolve();
+    }
+    _gmBusy = true;
+    var btn = $('#gm-sync-now');
+    if (btn && !opts.silent) { btn.disabled = true; btn.textContent = '동기화 중...'; }
+    if (!opts.silent) gmSetStatus('가민 프록시 API에서 데이터를 가져오는 중...', '');
+    return gmFetch(cfg).then(function(payload){
+      if (opts.testOnly) {
+        gmSetStatus('연결 성공 · 응답 JSON 확인 완료', 'ok');
+        toast('가민 프록시 API 연결 정상!');
+        return;
+      }
+      var res = gmApplyPayload(payload);
+      var nowIso = new Date().toISOString();
+      try { localStorage.setItem(GM_LS.last, nowIso); } catch(e) {}
+      renderRun();
+      renderVolume();
+      renderCoach();
+      if (typeof aiRefreshUi === 'function') aiRefreshUi();
+      gmRefreshUi();
+      var sum = '회복 ' + res.fat + '일 · 러닝 ' + res.run + '회 · 체성분 ' + res.wt + '일' + (res.hr ? ' · 심박 반영' : '');
+      gmSetStatus('동기화 완료 · ' + sum, 'ok');
+      if (!opts.silent) toast('가민 동기화 완료 (' + sum + ')');
+    }).catch(function(err){
+      var msg = (err && err.message) ? err.message : 'CORS 또는 네트워크/토큰 확인 필요';
+      if (!opts.silent) gmSetStatus('동기화 실패 · ' + msg, 'err');
+    }).finally(function(){
+      _gmBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '지금 동기화'; }
+    });
+  }
+  function gmMaybeAutoSync(){
+    if (_gmAutoChecked) return;
+    _gmAutoChecked = true;
+    var cfg = gmGetCfg();
+    if (!cfg.live || !cfg.auto) return;
+    var lastMs = cfg.last ? Date.parse(cfg.last) : 0;
+    if (isFinite(lastMs) && (Date.now() - lastMs) < 6 * 3600 * 1000) return;
+    setTimeout(function(){ gmSync({ silent: true }); }, 1500);
+  }
+  (function bindGarminSync(){
+    var tg = $('#gm-cfg-toggle'), box = $('#gm-cfg-box');
+    if (tg && box) tg.addEventListener('click', function(){
+      var open = box.hidden;
+      box.hidden = !open;
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) gmRefreshUi();
+    });
+    var eye = $('#gm-token-eye'), tIn = $('#gm-api-token');
+    if (eye && tIn) eye.addEventListener('click', function(){
+      var show = tIn.type === 'password';
+      tIn.type = show ? 'text' : 'password';
+      eye.textContent = show ? '숨김' : '보기';
+    });
+    var sv = $('#gm-save');
+    if (sv) sv.addEventListener('click', function(){
+      var u = ($('#gm-api-url') && $('#gm-api-url').value || '').trim();
+      var t = ($('#gm-api-token') && $('#gm-api-token').value || '').trim();
+      var d = ($('#gm-days') && $('#gm-days').value) || '14';
+      var a = !($('#gm-auto') && !$('#gm-auto').checked);
+      if (u && !/^https?:\/\//i.test(u)) { gmSetStatus('URL은 https:// 로 시작해야 합니다.', 'err'); return; }
+      gmSaveCfg(u, t, d, a);
+      gmRefreshUi();
+      gmSetStatus(u ? '로컬 기기에 안전하게 저장했어요 (백업 파일 미포함).' : 'URL을 비워 연동을 해제했어요.', 'ok');
+      toast(u ? '가민 API 연동 저장 완료' : '가민 API 연동 해제');
+    });
+    var sn = $('#gm-sync-now');
+    if (sn) sn.addEventListener('click', function(){
+      var u = ($('#gm-api-url') && $('#gm-api-url').value || '').trim();
+      var t = ($('#gm-api-token') && $('#gm-api-token').value || '').trim();
+      var d = ($('#gm-days') && $('#gm-days').value) || '14';
+      var a = !($('#gm-auto') && !$('#gm-auto').checked);
+      if (u) gmSaveCfg(u, t, d, a);
+      gmSync({});
+    });
+    var ts = $('#gm-test');
+    if (ts) ts.addEventListener('click', function(){
+      var u = ($('#gm-api-url') && $('#gm-api-url').value || '').trim();
+      var t = ($('#gm-api-token') && $('#gm-api-token').value || '').trim();
+      var d = ($('#gm-days') && $('#gm-days').value) || '14';
+      var a = !($('#gm-auto') && !$('#gm-auto').checked);
+      if (!u) { gmSetStatus('테스트할 프록시 API URL을 먼저 입력해 주세요.', 'err'); return; }
+      gmSaveCfg(u, t, d, a);
+      gmSync({ testOnly: true });
+    });
+    var dl = $('#gm-del');
+    if (dl) dl.addEventListener('click', function(){
+      gmClearCfg();
+      if ($('#gm-api-url')) $('#gm-api-url').value = '';
+      if ($('#gm-api-token')) $('#gm-api-token').value = '';
+      gmRefreshUi();
+      gmSetStatus('가민 API 연동 정보를 이 기기에서 삭제했어요.', 'ok');
+      toast('가민 API 연동 삭제 완료');
+    });
+    var sc = $('#gm-schema-copy');
+    if (sc) sc.addEventListener('click', function(){
+      var txt = ($('#gm-schema-pre') && $('#gm-schema-pre').textContent) || '';
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function(){ toast('예시 JSON 스키마를 복사했어요'); }).catch(function(){ toast('직접 드래그해 복사해 주세요'); });
+      } else { toast('직접 드래그해 복사해 주세요'); }
+    });
+  })();
+
   /* ---------------- tabs ---------------- */
   var views = { today: $('#view-today'), volume: $('#view-volume'), guide: $('#view-guide'), coach: $('#view-coach'), run: $('#view-run') };
 
@@ -10388,6 +10753,8 @@ html[data-theme="light"] .ob-step b{color:#fff}
     renderCoach();
     renderRun();
     if (typeof aiRefreshUi === 'function') aiRefreshUi();
+    if (typeof gmRefreshUi === 'function') gmRefreshUi();
+    if (typeof gmMaybeAutoSync === 'function') gmMaybeAutoSync();
     eqRefresh();
   }
 
@@ -10776,7 +11143,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   };
   var _swSource = [
     "/* 내손안에PT v3.9 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */",
-    "const CACHE = 'pt-coach-v3-cache-22-v39';",
+    "const CACHE = 'pt-coach-v3-cache-23-v39';",
     "const SHELL = ['./', './index.html', './manifest.webmanifest'];",
     "self.addEventListener('install', (e) => {",
     "  self.skipWaiting();",
