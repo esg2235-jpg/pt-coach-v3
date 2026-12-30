@@ -9630,8 +9630,9 @@ html[data-theme="light"] .ob-step b{color:#fff}
   };
   var AI_MODELS = {
     gemini: [
-      { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (무료·속도·사진 추천)' },
-      { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (호환)' }
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (무료·최신·사진 추천)' },
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (고정밀·멀티모달)' },
+      { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash (호환)' }
     ],
     openai: [
       { id: 'gpt-4o-mini', label: 'GPT-4o mini (가성비·사진 지원)' },
@@ -9955,7 +9956,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
         return r.json().then(function(j){
           if (!r.ok) throw new Error((j && j.error && j.error.message) ? j.error.message : ('Gemini HTTP ' + r.status));
           var cands = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
-          var txt = cands ? cands.map(function(p){ return p.text || ''; }).join('').trim() : '';
+          var txt = cands ? cands.filter(function(p){ return p && !p.thought; }).map(function(p){ return p.text || ''; }).join('').trim() : '';
           if (!txt) throw new Error('AI 응답이 비어 있습니다');
           return txt;
         });
@@ -10232,7 +10233,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
       aiSaveCfg(p, m, k);
       aiRefreshUi();
       aiSetCfgStatus('연결 확인 중...', '');
-      aiCallLLM('안녕! 연결 확인 중이야. "연결 정상" 한 마디만 답해 줘.', { maxTokens: 40 }).then(function(r){
+      aiCallLLM('안녕! 연결 확인 중이야. "연결 정상" 한 마디만 답해 줘.', { maxTokens: 160 }).then(function(r){
         aiSetCfgStatus('연결 성공 · ' + r.slice(0, 40), 'ok');
         toast('AI API 연결 정상!');
       }).catch(function(err){
@@ -10775,7 +10776,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   };
   var _swSource = [
     "/* 내손안에PT v3.9 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */",
-    "const CACHE = 'pt-coach-v3-cache-21-v39';",
+    "const CACHE = 'pt-coach-v3-cache-22-v39';",
     "const SHELL = ['./', './index.html', './manifest.webmanifest'];",
     "self.addEventListener('install', (e) => {",
     "  self.skipWaiting();",
