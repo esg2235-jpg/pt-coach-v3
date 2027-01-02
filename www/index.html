@@ -1735,7 +1735,9 @@ html[data-theme="light"] .ob-step b{color:#fff}
 .rp-banner.upper{border-left-color:#7aa4ff}
 .rp-banner b{display:block; font-size:11.5px; font-weight:800; letter-spacing:-.01em}
 .rp-banner span{display:block; font-size:10.5px; line-height:1.5; color:var(--board-muted); margin-top:2px}
-.rp-note{position:relative; z-index:1; margin:8px 14px 0; padding:7px 9px; border-radius:9px; background:rgba(240,192,76,.14); border-left:2px solid #f0c04c; font-size:10px; line-height:1.45; color:#f6d99a}
+.rp-note{position:relative; z-index:1; margin:8px 14px 0; padding:7px 9px; border-radius:9px; background:rgba(240,192,76,.14); border-left:2px solid #f0c04c; font-size:10.5px; line-height:1.45; color:#f6d99a}
+.rp-note[hidden]{display:none}
+.rp-note.done{background:rgba(78,207,149,.16); border-left:3px solid #4ecf95; color:#d2fbe7; font-weight:700}
 .rp-guard{
   position:relative; z-index:1; margin:10px 14px 0; padding:10px 11px 11px; border-radius:12px;
   background:rgba(255,138,92,.16); border:1px solid rgba(255,138,92,.55); border-left:4px solid #ff8a5c;
@@ -3410,8 +3412,17 @@ html[data-theme="light"] .ob-step b{color:#fff}
 
   var $ = function(s, r){ return (r || document).querySelector(s); };
   var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  function calcTodayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
   var now = new Date();
-  var TODAY = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  var TODAY = calcTodayStr();
+  function refreshToday(){
+    var next = calcTodayStr();
+    if (next !== TODAY) { TODAY = next; now = new Date(); return true; }
+    return false;
+  }
   var WEEK = ['일','월','화','수','목','금','토'];
 
   /* ---------------- 내 기록 저장소 (사람마다 따로 · api/state) ----------------
@@ -3431,6 +3442,9 @@ html[data-theme="light"] .ob-step b{color:#fff}
         if (lk && lk.indexOf(LOCAL_PREFIX) === 0) {
           var lv = localStorage.getItem(lk);
           if (lv !== null) out[lk.slice(LOCAL_PREFIX.length)] = lv;
+        } else if (lk && lk.indexOf('pt_run_log_') === 0 && !Object.prototype.hasOwnProperty.call(out, lk)) {
+          var rv = localStorage.getItem(lk);
+          if (rv !== null) out[lk] = rv;
         }
       }
     } catch(e) {}
@@ -3542,6 +3556,20 @@ html[data-theme="light"] .ob-step b{color:#fff}
     KB.timer = setTimeout(function(){ KB.timer = null; kvFlush(false); }, 700);
   }
 
+  function switchToLocalWithPending(){
+    var pend = KB.pending || {};
+    var loaded = localLoadAll();
+    KB.pending = {};
+    KB.mode = 'local';
+    for (var pk in pend) if (hasOwn(pend, pk)) {
+      if (pend[pk] === null) { delete loaded[pk]; localWrite(pk, null); }
+      else { loaded[pk] = String(pend[pk]); localWrite(pk, pend[pk]); }
+    }
+    KB.cache = loaded;
+    setCache = {}; lastW = {};
+    paintBanner();
+  }
+
   function kvFlush(thenReload){
     if (KB.mode === 'demo' || KB.mode === 'local') return;
     if (KB.busy) { if (KB.timer) clearTimeout(KB.timer); KB.timer = setTimeout(function(){ KB.timer = null; kvFlush(thenReload); }, 400); return; }
@@ -3572,7 +3600,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
       if (thenReload) kvLoad(false);
     }).catch(function(){
       KB.busy = false;
-      if (KB.mode !== 'ready') { KB.mode = 'demo'; KB.pending = {}; paintBanner(false); }
+      if (KB.mode !== 'ready') { switchToLocalWithPending(); }
       else {
         paintBanner(true);
         if (KB.timer) clearTimeout(KB.timer);
@@ -3584,8 +3612,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   function kvLoad(initial){
     if (KB.mode === 'demo' || KB.mode === 'local') { if (initial) paintAll(); return; }
     if (location.protocol === 'file:') {          /* 파일로 직접 연 경우: 바로 localStorage 모드 */
-      KB.cache = localLoadAll(); KB.pending = {}; KB.mode = 'local';
-      setCache = {}; lastW = {}; paintBanner();
+      switchToLocalWithPending();
       if (initial) paintAll();
       return;
     }
@@ -3605,12 +3632,8 @@ html[data-theme="light"] .ob-step b{color:#fff}
       })
       .catch(function(){
         if (KB.mode !== 'ready') {
-          /* 백엔드가 없는 단독 실행 환경 → localStorage 모드로 전환 */
-          KB.cache = localLoadAll();
-          KB.pending = {};
-          KB.mode = 'local';
-          setCache = {}; lastW = {};
-          paintBanner();
+          /* 백엔드가 없는 단독 실행 환경 → localStorage 모드로 전환 (대기 중이던 변경도 보존) */
+          switchToLocalWithPending();
         }
         if (initial) paintAll();
       });
@@ -9046,8 +9069,21 @@ html[data-theme="light"] .ob-step b{color:#fff}
     }
   }
 
+  function runNormType(rawType, kmVal, minVal, elevVal){
+    var t = String(rawType || '').trim().toLowerCase();
+    for (var i = 0; i < RUN_TYPES.length; i++) if (RUN_TYPES[i].id === t) return t;
+    if (/trail|hill|hike|hiking|stair|mountain/.test(t)) return 'hill';
+    if (/thr|tempo|threshold|interval|track|speed/.test(t)) return 'thr';
+    if (/long|ultra|marathon/.test(t)) return 'long';
+    if (/rec|recovery/.test(t)) return 'rec';
+    if (num(elevVal) >= 150) return 'hill';
+    if (num(kmVal) >= 15 || num(minVal) >= 90) return 'long';
+    return 'z2';
+  }
+
   function paintRunPres(){
     if (!$('#view-run')) return;
+    refreshToday();
     var r = runRecommend(), d = parseDate(TODAY), i, btns;
     $('#run-pres-title').textContent = r.title;
     $('#run-pres-sub').textContent = r.sub;
@@ -9059,8 +9095,30 @@ html[data-theme="light"] .ob-step b{color:#fff}
     $('#rp-banner').className = 'rp-banner ' + r.ban.cls;
     $('#rp-bhead').textContent = r.ban.head;
     $('#rp-bbody').textContent = r.ban.body;
-    var nt = $('#rp-note');
-    if (nt) { nt.textContent = ''; nt.hidden = true; }
+    var nt = $('#rp-note'), tLog = runLogToday();
+    if (nt) {
+      if (tLog && (num(tLog.km) > 0 || num(tLog.min) > 0 || tLog.status === 'fail')) {
+        var tNm = '', tBits = [];
+        for (i = 0; i < RUN_TYPES.length; i++) if (RUN_TYPES[i].id === tLog.type) tNm = RUN_TYPES[i].name;
+        tBits.push('✅ 오늘 러닝 기록됨 (' + runStatusInfo(tLog.status || 'done').short + (tNm ? ' · ' + tNm : '') + ')');
+        if (num(tLog.km)) tBits.push(num(tLog.km) + 'km');
+        if (num(tLog.min)) tBits.push(num(tLog.min) + '분');
+        if (num(tLog.km) > 0 && num(tLog.min) > 0) {
+          var spSec = Math.round((num(tLog.min) * 60) / num(tLog.km));
+          tBits.push(Math.floor(spSec / 60) + ':' + pad(spSec % 60) + '/km');
+        }
+        if (num(tLog.vert)) tBits.push('↑' + num(tLog.vert) + 'm');
+        if (num(tLog.rpe)) tBits.push('RPE ' + num(tLog.rpe));
+        if (tLog.memo && String(tLog.memo).trim()) tBits.push(String(tLog.memo).trim());
+        nt.textContent = tBits.join(' · ');
+        nt.className = 'rp-note done';
+        nt.hidden = false;
+      } else {
+        nt.textContent = '';
+        nt.className = 'rp-note';
+        nt.hidden = true;
+      }
+    }
     var adj = $('#rp-adj'), adjTx = $('#rp-adj-tx');
     if (adj && adjTx) {
       if (r.adj && r.adj.text) {
@@ -9136,9 +9194,16 @@ html[data-theme="light"] .ob-step b{color:#fff}
   }
 
   function runLogToday(){
-    var raw = lsGet(runLogKey()) || lsGet('mg_run_log_' + TODAY);
+    refreshToday();
+    var raw = lsGet(runLogKey(TODAY)) || lsGet('mg_run_log_' + TODAY);
     if (!raw) return null;
-    try { var o = JSON.parse(raw); return (o && o.date) ? o : null; } catch(e) { return null; }
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return null;
+      if (!o.date) o.date = TODAY;
+      o.type = runNormType(o.type, o.km, o.min, o.vert);
+      return o;
+    } catch(e) { return null; }
   }
 
   function paintRunGuardHint(){
@@ -9240,8 +9305,8 @@ html[data-theme="light"] .ob-step b{color:#fff}
     if (!logs.length) { card.hidden = true; ul.innerHTML = ''; return; }
     card.hidden = false;
     for (i = logs.length - 1; i >= 0; i--) {
-      var o = logs[i], nm = '', bits = [];
-      for (j = 0; j < RUN_TYPES.length; j++) if (RUN_TYPES[j].id === o.type) nm = RUN_TYPES[j].name;
+      var o = logs[i], nm = '', bits = [], oType = runNormType(o.type, o.km, o.min, o.vert);
+      for (j = 0; j < RUN_TYPES.length; j++) if (RUN_TYPES[j].id === oType) nm = RUN_TYPES[j].name;
       if (num(o.min)) bits.push(num(o.min) + '분');
       if (num(o.km)) bits.push(num(o.km) + 'km');
       if (num(o.vert)) bits.push('↑' + num(o.vert) + 'm');
@@ -9329,6 +9394,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   }
 
   function renderRun(){
+    refreshToday();
     if (!$('#view-run')) return;
     paintRunPres();
     fillZoneInputs();
@@ -9344,16 +9410,17 @@ html[data-theme="light"] .ob-step b{color:#fff}
   }
 
   function saveRunLog(){
+    refreshToday();
     var mn = num($('#run-min').value), km = num($('#run-km').value), vt = num($('#run-vert').value), rpe = num($('#run-rpe').value);
     var st = runStat || 'done';
     if (!mn && !km && st !== 'fail') { toast('시간이나 거리를 먼저 적어 주세요'); return; }
     var o = {
-      date: TODAY, type: runPick || 'etc', status: st,
+      date: TODAY, type: runNormType(runPick || 'etc', km, mn, vt), status: st,
       min: mn, km: Math.round(km * 100) / 100, vert: Math.round(vt), rpe: rpe,
       memo: ($('#run-memo').value || '').replace(/^\s+|\s+$/g, ''),
       at: new Date().toISOString()
     };
-    lsSet(runLogKey(), JSON.stringify(o));
+    lsSet(runLogKey(TODAY), JSON.stringify(o));
     toast('오늘 러닝 저장 완료 · ' + runStatusInfo(st).short + (km ? ' · ' + (Math.round(km * 100) / 100) + 'km' : '') + (mn ? ' · ' + mn + '분' : ''));
     paintRunForm();
     paintDash();
@@ -10436,89 +10503,245 @@ html[data-theme="light"] .ob-step b{color:#fff}
     if (aChk) aChk.checked = cfg.auto;
   }
   function gmBuildUrl(baseUrl, days){
+    refreshToday();
     var u = String(baseUrl || '').trim();
     if (!/^https?:\/\//i.test(u)) throw new Error('HTTPS 또는 HTTP URL 형식을 확인해 주세요');
     var sep = u.indexOf('?') >= 0 ? '&' : '?';
-    return u + sep + 'days=' + encodeURIComponent(days || '14');
+    var tzMin = -(new Date().getTimezoneOffset());
+    return u + sep + 'days=' + encodeURIComponent(days || '14')
+      + '&today=' + encodeURIComponent(TODAY)
+      + '&tzOffset=' + encodeURIComponent(String(tzMin));
   }
-  function gmNormDate(raw){
-    var s = String(raw || '').trim().slice(0, 10);
-    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  function gmNormDate(raw, isUtcHint){
+    if (raw == null || raw === '') return '';
+    if (typeof raw === 'number' || /^\d{10,13}$/.test(String(raw).trim())) {
+      var n = Number(raw);
+      if (!isFinite(n) || n <= 0) return '';
+      var ms = n < 1e11 ? n * 1000 : n;
+      var dtNum = new Date(ms);
+      return isFinite(dtNum.getTime())
+        ? (dtNum.getFullYear() + '-' + pad(dtNum.getMonth() + 1) + '-' + pad(dtNum.getDate()))
+        : '';
+    }
+    var s = String(raw).trim();
+    if (!s) return '';
+    /* 1) YYYY-MM-DD 단독 문자열 또는 오프셋 없는 로컬 시각(startTimeLocal 등): 이중 보정 방지 */
+    var mLocal = s.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/);
+    if (mLocal) {
+      if (!isUtcHint || s.length === 10) return mLocal[1];
+      var dtGmt = new Date(s.replace(' ', 'T') + 'Z');
+      return isFinite(dtGmt.getTime())
+        ? (dtGmt.getFullYear() + '-' + pad(dtGmt.getMonth() + 1) + '-' + pad(dtGmt.getDate()))
+        : mLocal[1];
+    }
+    /* 2) Z 또는 +HH:MM / -HH:MM / +HHMM 오프셋 포함 ISO 시각: 브라우저 로컬(KST) YYYY-MM-DD로 변환 */
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+      var iso = s.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T').replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+      var dtIso = new Date(iso);
+      if (isFinite(dtIso.getTime())) {
+        return dtIso.getFullYear() + '-' + pad(dtIso.getMonth() + 1) + '-' + pad(dtIso.getDate());
+      }
+    }
+    var head = s.slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(head) ? head : '';
+  }
+  function gmExtractRunDate(ri){
+    if (!ri || typeof ri !== 'object') return '';
+    var localRaw = ri.startTimeLocal || ri.start_time_local || ri.localStartTime || '';
+    if (localRaw) {
+      var ld = gmNormDate(localRaw, false);
+      if (ld) return ld;
+    }
+    var dateRaw = ri.date || ri.calendarDate || ri.activityDate || '';
+    if (dateRaw) {
+      var dd = gmNormDate(dateRaw, false);
+      if (dd) return dd;
+    }
+    var stRaw = ri.startTime || ri.start_time || '';
+    if (stRaw) {
+      var sd = gmNormDate(stRaw, false);
+      if (sd) return sd;
+    }
+    var gmtRaw = ri.startTimeGMT || ri.start_time_gmt || ri.startTimeUtc || '';
+    if (gmtRaw) {
+      var gd = gmNormDate(gmtRaw, true);
+      if (gd) return gd;
+    }
+    var tsRaw = ri.beginTimestamp != null ? ri.beginTimestamp : (ri.startTimeInSeconds != null ? ri.startTimeInSeconds : '');
+    return gmNormDate(tsRaw, true);
+  }
+  function gmExtractSportKey(ri){
+    if (!ri || typeof ri !== 'object') return '';
+    var at = ri.activityType;
+    if (at && typeof at === 'object') {
+      return String(at.typeKey || at.type || at.key || at.name || '').trim().toLowerCase();
+    }
+    return String(at || ri.sportType || ri.sport || ri.activity_type || '').trim().toLowerCase();
+  }
+  function gmIsRunItem(ri, isExplicitRuns){
+    if (!ri || typeof ri !== 'object') return false;
+    var sk = gmExtractSportKey(ri);
+    if (sk) {
+      if (/(run|trail|jog|treadmill|track|marathon|sprint)/.test(sk)) return true;
+      if (/(strength|weight|cycling|bike|swim|yoga|pilates|golf|row|elliptical|breath|hiit|walk|cardio_training)/.test(sk)) return false;
+      if (!isExplicitRuns) return false;
+    }
+    return true;
   }
   function gmNormFatItem(item){
     if (!item || typeof item !== 'object') return '';
     var st = normFatVal(item.status || item.level || item.fatigue || item.condition || '');
     if (st) return st;
-    var bb = num(item.bodyBattery != null ? item.bodyBattery : item.body_battery);
+    var bbObj = item.bodyBattery && typeof item.bodyBattery === 'object' ? item.bodyBattery : null;
+    var bb = num(bbObj ? (bbObj.charged != null ? bbObj.charged : (bbObj.highest != null ? bbObj.highest : bbObj.mostRecentValue)) : (item.bodyBattery != null ? item.bodyBattery : (item.body_battery != null ? item.body_battery : item.bodyBatteryHighestValue)));
     if (bb > 0) return bb >= 70 ? 'good' : (bb >= 45 ? 'mid' : 'heavy');
-    var rdy = num(item.readiness != null ? item.readiness : item.trainingReadiness);
+    var rdy = num(item.readiness != null ? item.readiness : (item.trainingReadiness != null ? item.trainingReadiness : (item.sleepScores && item.sleepScores.overall && item.sleepScores.overall.value)));
     if (rdy > 0) return rdy >= 70 ? 'good' : (rdy >= 45 ? 'mid' : 'heavy');
     return '';
   }
   function gmApplyPayload(data){
     if (!data || typeof data !== 'object') throw new Error('응답이 JSON 객체 형식이 아닙니다');
-    var root = (data.data && typeof data.data === 'object' && !Array.isArray(data.data)) ? data.data : data;
+    refreshToday();
+    var root = data;
+    if (!Array.isArray(data) && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
+      root = data.data;
+    }
     var cntFat = 0, cntRun = 0, cntWt = 0, cntHr = 0;
 
+    /* 배열 단독 응답(예: 가민 /activities/search/activities 또는 /dailysummaries {data:[...]}) 자동 분류 */
+    var bareArr = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : (Array.isArray(data.results) ? data.results : null));
+
     /* 1) 심박 기준 (hr.rest / hr.max) */
-    var hr = root.hr || {};
-    var rhr = Math.round(num(hr.rest != null ? hr.rest : (root.restingHr != null ? root.restingHr : root.rhr)));
-    var mhr = Math.round(num(hr.max != null ? hr.max : (root.maxHr != null ? root.maxHr : root.mhr)));
+    var hr = (!Array.isArray(root) && root.hr) ? root.hr : {};
+    var rhr = Math.round(num(hr.rest != null ? hr.rest : (root.restingHr != null ? root.restingHr : (root.restingHeartRate != null ? root.restingHeartRate : root.rhr))));
+    var mhr = Math.round(num(hr.max != null ? hr.max : (root.maxHr != null ? root.maxHr : (root.maxHeartRate != null ? root.maxHeartRate : root.mhr))));
     if (rhr >= 30 && rhr <= 120) { lsSet('pt_run_rhr', String(rhr)); cntHr++; }
     if (mhr >= 120 && mhr <= 230) { lsSet('pt_run_mhr', String(mhr)); cntHr++; }
 
     /* 2) 가민 회복·컨디션 일별 기록 */
-    var fatArr = root.fatigue || root.readiness || root.daily || [];
+    var fatArr = (!Array.isArray(root) && (root.fatigue || root.readiness || root.daily || root.dailySummaries)) || [];
+    if (!fatArr.length && bareArr && bareArr.length && bareArr[0] && (bareArr[0].bodyBattery != null || bareArr[0].heartRate != null || bareArr[0].sleepScores != null)) {
+      fatArr = bareArr;
+    }
     if (Array.isArray(fatArr)) {
+      var latestDailyRhr = 0, latestDailyDate = '';
       for (var i = 0; i < fatArr.length; i++) {
-        var fi = fatArr[i], fd = gmNormDate(fi && fi.date);
+        var fi = fatArr[i], fd = gmNormDate(fi && (fi.date || fi.calendarDate));
         var fv = gmNormFatItem(fi);
         if (fd && fv) { lsSet('pt_run_fatigue_' + fd, fv); cntFat++; }
+        var dHr = fi && fi.heartRate ? num(fi.heartRate.restingValue != null ? fi.heartRate.restingValue : fi.heartRate.restingHeartRate) : num(fi && fi.restingHeartRate);
+        if (fd && dHr >= 30 && dHr <= 120 && fd >= latestDailyDate) {
+          latestDailyDate = fd;
+          latestDailyRhr = Math.round(dHr);
+        }
+      }
+      if (!cntHr && latestDailyRhr >= 30 && latestDailyRhr <= 120) {
+        lsSet('pt_run_rhr', String(latestDailyRhr));
+        cntHr++;
       }
     }
 
     /* 3) 러닝·트레일 활동 기록 */
-    var runArr = root.runs || root.activities || [];
+    var isExplicitRuns = !Array.isArray(root) && Array.isArray(root.runs);
+    var runArr = isExplicitRuns ? root.runs : ((!Array.isArray(root) && (root.activities || root.activityList || root.results)) || bareArr || []);
     if (Array.isArray(runArr)) {
+      var byDate = {}, orderDates = [];
       for (var j = 0; j < runArr.length; j++) {
-        var ri = runArr[j], rd = gmNormDate(ri && (ri.date || ri.startTimeLocal || ri.start_time));
+        var ri = runArr[j];
+        if (!gmIsRunItem(ri, isExplicitRuns)) continue;
+        var rd = gmExtractRunDate(ri);
         if (!rd) continue;
-        var kmVal = num(ri.km != null ? ri.km : (ri.distanceKm != null ? ri.distanceKm : (num(ri.distance) > 100 ? num(ri.distance) / 1000 : ri.distance)));
-        var minVal = num(ri.min != null ? ri.min : (ri.durationMin != null ? ri.durationMin : (num(ri.duration) > 180 ? num(ri.duration) / 60 : ri.duration)));
+        var isGarminRaw = !!(ri.activityId || ri.activityType || ri.startTimeLocal || ri.startTimeGMT);
+        var kmVal = 0;
+        if (ri.km != null) kmVal = num(ri.km);
+        else if (ri.distanceKm != null || ri.distance_km != null) kmVal = num(ri.distanceKm != null ? ri.distanceKm : ri.distance_km);
+        else if (ri.distanceMeters != null || ri.distanceInMeters != null) kmVal = num(ri.distanceMeters != null ? ri.distanceMeters : ri.distanceInMeters) / 1000;
+        else if (ri.distance != null) kmVal = (isGarminRaw || num(ri.distance) > 100) ? (num(ri.distance) / 1000) : num(ri.distance);
+
+        var minVal = 0;
+        if (ri.min != null || ri.minutes != null) minVal = num(ri.min != null ? ri.min : ri.minutes);
+        else if (ri.durationMin != null || ri.duration_min != null) minVal = num(ri.durationMin != null ? ri.durationMin : ri.duration_min);
+        else if (ri.durationInSeconds != null) minVal = num(ri.durationInSeconds) / 60;
+        else {
+          var rawDur = num(ri.duration != null ? ri.duration : (ri.movingDuration != null ? ri.movingDuration : ri.elapsedDuration));
+          minVal = (isGarminRaw || rawDur > 180) ? (rawDur / 60) : rawDur;
+        }
         if (!kmVal && !minVal) continue;
-        var elevVal = Math.round(num(ri.elev != null ? ri.elev : (ri.vert != null ? ri.vert : ri.elevationGain)));
+        var elevVal = Math.round(num(ri.elev != null ? ri.elev : (ri.vert != null ? ri.vert : (ri.elevationGain != null ? ri.elevationGain : ri.totalElevationGain))));
         var rpeVal = Math.round(num(ri.rpe));
+        var noteStr = String(ri.note || ri.memo || ri.activityName || ri.name || '').trim();
+        var avgHr = Math.round(num(ri.avgHr != null ? ri.avgHr : (ri.averageHR != null ? ri.averageHR : ri.avgHeartRate)));
+        var rawTypeHint = ri.type || gmExtractSportKey(ri);
+        var mappedType = runNormType(rawTypeHint, kmVal, minVal, elevVal);
+
+        if (!byDate[rd]) {
+          orderDates.push(rd);
+          byDate[rd] = {
+            date: rd,
+            type: mappedType,
+            status: String(ri.status || 'done'),
+            min: minVal,
+            km: kmVal,
+            vert: elevVal,
+            rpe: (rpeVal >= 1 && rpeVal <= 10) ? rpeVal : 0,
+            notes: noteStr ? [noteStr] : [],
+            avgHr: avgHr,
+            maxKm: kmVal
+          };
+        } else {
+          var agg = byDate[rd];
+          agg.min += minVal;
+          agg.km += kmVal;
+          agg.vert += elevVal;
+          if (rpeVal >= 1 && rpeVal <= 10 && rpeVal > agg.rpe) agg.rpe = rpeVal;
+          if (noteStr && agg.notes.indexOf(noteStr) < 0) agg.notes.push(noteStr);
+          if (kmVal > agg.maxKm) {
+            agg.maxKm = kmVal;
+            agg.type = mappedType;
+            if (avgHr > 0) agg.avgHr = avgHr;
+          }
+        }
+      }
+      for (var rIdx = 0; rIdx < orderDates.length; rIdx++) {
+        var dKey = orderDates[rIdx], item = byDate[dKey];
+        var prevObj = null;
+        try { prevObj = JSON.parse(lsGet('pt_run_log_' + dKey) || 'null'); } catch(e) { prevObj = null; }
+        var finalKm = Math.round(item.km * 100) / 100;
+        var finalMin = Math.round(item.min);
+        var finalType = runNormType(item.type, finalKm, finalMin, item.vert);
+        var finalRpe = item.rpe || (prevObj && num(prevObj.rpe) >= 1 && num(prevObj.rpe) <= 10 ? Math.round(num(prevObj.rpe)) : 0);
         var memoParts = [];
-        if (ri.note || ri.memo || ri.name) memoParts.push(String(ri.note || ri.memo || ri.name).trim());
-        var avgHr = Math.round(num(ri.avgHr != null ? ri.avgHr : ri.averageHR));
-        if (avgHr > 0) memoParts.push('평균 ' + avgHr + 'bpm');
-        memoParts.push('가민 API');
+        if (item.notes.length) memoParts.push(item.notes.join(' + '));
+        if (item.avgHr > 0) memoParts.push('평균 ' + item.avgHr + 'bpm');
+        if (memoParts.join(' · ').indexOf('가민 API') < 0) memoParts.push('가민 API');
         var rObj = {
-          date: rd,
-          type: String(ri.type || (elevVal >= 150 ? 'hill' : 'easy')),
-          status: String(ri.status || 'done'),
-          min: Math.round(minVal),
-          km: Math.round(kmVal * 100) / 100,
-          vert: elevVal,
-          rpe: (rpeVal >= 1 && rpeVal <= 10) ? rpeVal : 0,
+          date: dKey,
+          type: finalType,
+          status: (runStatusInfo(item.status).id === item.status) ? item.status : 'done',
+          min: finalMin,
+          km: finalKm,
+          vert: item.vert,
+          rpe: finalRpe,
           memo: memoParts.join(' · '),
           at: new Date().toISOString()
         };
-        lsSet('pt_run_log_' + rd, JSON.stringify(rObj));
+        lsSet('pt_run_log_' + dKey, JSON.stringify(rObj));
         cntRun++;
       }
     }
 
     /* 4) 체성분 기록 */
-    var wtArr = root.weight || root.bodyComp || root.body || [];
+    var wtArr = (!Array.isArray(root) && (root.weight || root.bodyComp || root.body || root.dateWeightList)) || [];
     var latestWtDate = '', latestWt = 0, latestMus = 0, latestFat = 0;
     if (Array.isArray(wtArr)) {
       for (var w = 0; w < wtArr.length; w++) {
-        var wi = wtArr[w], wd = gmNormDate(wi && wi.date);
+        var wi = wtArr[w], wd = gmNormDate(wi && (wi.date || wi.calendarDate));
         if (!wd) continue;
-        var kg = num(wi.kg != null ? wi.kg : wi.weight);
+        var rawKg = num(wi.kg != null ? wi.kg : wi.weight);
+        var kg = rawKg > 500 ? (rawKg / 1000) : rawKg;
         var fp = num(wi.fatPct != null ? wi.fatPct : wi.bodyFat);
-        var ms = num(wi.muscle != null ? wi.muscle : wi.muscleMass);
+        var rawMs = num(wi.muscle != null ? wi.muscle : wi.muscleMass);
+        var ms = rawMs > 500 ? (rawMs / 1000) : rawMs;
         if (kg > 25 && kg < 250) { lsSet('pt_weight_' + wd, kg.toFixed(1)); cntWt++; }
         if (fp > 2 && fp < 65) lsSet('pt_fat_pct_' + wd, fp.toFixed(1));
         if (ms > 10 && ms < 120) lsSet('pt_muscle_' + wd, ms.toFixed(1));
@@ -10534,13 +10757,13 @@ html[data-theme="light"] .ob-step b{color:#fff}
       if (latestFat > 0) lsSet('pt_fat_pct_now', latestFat.toFixed(1));
     }
 
-    return { fat: cntFat, run: cntRun, wt: cntWt, hr: cntHr };
+    return { fat: cntFat, run: cntRun, wt: cntWt, hr: cntHr, todayRun: !!(lsGet('pt_run_log_' + TODAY)) };
   }
   function gmFetch(cfg){
     var url = gmBuildUrl(cfg.url, cfg.days);
     var headers = { 'Accept': 'application/json' };
     if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
-    return fetch(url, { method: 'GET', headers: headers }).then(function(res){
+    return fetch(url, { method: 'GET', headers: headers, cache: 'no-store' }).then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status + ' 응답 오류');
       return res.json();
     });
@@ -10548,6 +10771,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   function gmSync(opts){
     opts = opts || {};
     if (_gmBusy) return Promise.resolve();
+    refreshToday();
     var cfg = gmGetCfg();
     if (!cfg.live) {
       if (!opts.silent) gmSetStatus('먼저 개인 가민 프록시 API URL을 입력·저장해 주세요.', 'err');
@@ -10563,6 +10787,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
         toast('가민 프록시 API 연결 정상!');
         return;
       }
+      if (KB.mode === 'loading') switchToLocalWithPending();
       var res = gmApplyPayload(payload);
       var nowIso = new Date().toISOString();
       try { localStorage.setItem(GM_LS.last, nowIso); } catch(e) {}
@@ -10571,7 +10796,8 @@ html[data-theme="light"] .ob-step b{color:#fff}
       renderCoach();
       if (typeof aiRefreshUi === 'function') aiRefreshUi();
       gmRefreshUi();
-      var sum = '회복 ' + res.fat + '일 · 러닝 ' + res.run + '회 · 체성분 ' + res.wt + '일' + (res.hr ? ' · 심박 반영' : '');
+      updateStorageInfo();
+      var sum = '회복 ' + res.fat + '일 · 러닝 ' + res.run + '회' + (res.todayRun ? '(오늘 반영)' : '') + ' · 체성분 ' + res.wt + '일' + (res.hr ? ' · 심박 반영' : '');
       gmSetStatus('동기화 완료 · ' + sum, 'ok');
       if (!opts.silent) toast('가민 동기화 완료 (' + sum + ')');
     }).catch(function(err){
@@ -10659,6 +10885,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   var views = { today: $('#view-today'), volume: $('#view-volume'), guide: $('#view-guide'), coach: $('#view-coach'), run: $('#view-run') };
 
   function showTab(id){
+    if (refreshToday()) { paintAll(); }
     if (!views[id]) id = 'today';
     for (var k in views) if (views.hasOwnProperty(k) && views[k]) views[k].hidden = (k !== id);
     var tabs = document.querySelectorAll('.tab');
@@ -10730,6 +10957,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
 
   var _progExtrasInit = false;
   function paintAll(){
+    refreshToday();
     if (!_progExtrasInit) { _progExtrasInit = true; initProgramExtraPool(); }
     applyProgram(currentProgram());
     applySplitChoice();
@@ -11143,7 +11371,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   };
   var _swSource = [
     "/* 내손안에PT v3.9 Service Worker — HTML 즉시 업데이트(Network-First) + 오프라인 캐시 */",
-    "const CACHE = 'pt-coach-v3-cache-23-v39';",
+    "const CACHE = 'pt-coach-v3-cache-24-v39';",
     "const SHELL = ['./', './index.html', './manifest.webmanifest'];",
     "self.addEventListener('install', (e) => {",
     "  self.skipWaiting();",
@@ -11373,6 +11601,7 @@ html[data-theme="light"] .ob-step b{color:#fff}
   /* 탭에서 다른 앱을 보고 돌아오면 최신 기록으로 */
   document.addEventListener('visibilitychange', function(){
     if (document.hidden) { if (pendingCount()) kvFlush(false); return; }
+    if (refreshToday()) { paintAll(); }
     if (KB.mode === 'demo') return;
     if (pendingCount()) { kvFlush(true); return; }
     kvLoad(false);
